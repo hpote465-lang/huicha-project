@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<annotation>
+  <folder>vid_voc</folder>
+  <filename>frame_000001.jpg</filename>
+  <size>
+    <width>640</width>
+    <height>480</height>
+    <depth>3</depth>
+  </size>
+  <object>
+    <name>举右手高</name>
+    <bndbox>
+      <xmin>101</xmin>
+      <ymin>51</ymin>
+      <xmax>301</xmax>
+      <ymax>201</ymax>
+    </bndbox>
+  </object>
+</annotation>

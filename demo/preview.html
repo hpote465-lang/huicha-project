@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E" />
+    <title>慧察 · 课堂行为智能感知平台（离线预览版）</title>
+<style>
+/* ============================================================
+   慧察 · 前端设计系统
+   深色「任务控制台」风格：玻璃拟态面板 + 数据可视化优先
+   ============================================================ */
+
+:root {
+  /* 底色层次 */
+  --bg-0: #080b14;
+  --bg-1: #0e1220;
+  --bg-2: #141a2c;
+  --bg-3: #1b2237;
+
+  /* 描边 */
+  --stroke: rgba(255, 255, 255, .07);
+  --stroke-2: rgba(255, 255, 255, .13);
+  --stroke-glow: rgba(56, 189, 248, .38);
+
+  /* 文字 */
+  --text-0: #eef2fb;
+  --text-1: #9fabc6;
+  --text-2: #66718d;
+
+  /* 语义色 */
+  --accent: #38bdf8;
+  --accent-dim: rgba(56, 189, 248, .14);
+  --violet: #a78bfa;
+  --violet-dim: rgba(167, 139, 250, .14);
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --danger: #fb7185;
+
+  /* 专注度等级 */
+  --lv0: #34d399;
+  --lv1: #38bdf8;
+  --lv2: #fbbf24;
+  --lv3: #fb7185;
+
+  --radius-l: 16px;
+  --radius-m: 12px;
+  --radius-s: 9px;
+  --shadow: 0 18px 44px -18px rgba(0, 0, 0, .85);
+
+  --font: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC",
+          "Noto Sans SC", -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  background: var(--bg-0);
+  color: var(--text-0);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 背景：径向光晕 + 细网格，营造纵深 */
+body::before {
+  content: "";
+  position: fixed; inset: 0; z-index: -2;
+  background:
+    radial-gradient(900px 620px at 12% -8%, rgba(56, 189, 248, .13), transparent 62%),
+    radial-gradient(760px 560px at 92% 4%, rgba(167, 139, 250, .11), transparent 60%),
+    radial-gradient(1100px 700px at 50% 108%, rgba(52, 211, 153, .06), transparent 65%);
+}
+body::after {
+  content: "";
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .022) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: radial-gradient(circle at 50% 30%, #000 20%, transparent 78%);
+}
+
+.num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+
+/* ============================ 布局 ============================ */
+.shell {
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 22px 26px 40px;
+  display: flex; flex-direction: column; gap: 18px;
+}
+
+/* ============================ 顶栏 ============================ */
+.topbar {
+  display: flex; align-items: center; gap: 18px;
+  padding: 16px 22px;
+  background: linear-gradient(135deg, rgba(20, 26, 44, .82), rgba(14, 18, 32, .82));
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-l);
+  backdrop-filter: blur(18px);
+  box-shadow: var(--shadow);
+}
+.brand { display: flex; align-items: baseline; gap: 12px; }
+.brand h1 {
+  font-size: 25px; font-weight: 800; letter-spacing: 5px;
+  background: linear-gradient(96deg, #7dd3fc, #a78bfa 58%, #6ee7b7);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.brand .tag { font-size: 12.5px; color: var(--text-1); letter-spacing: .3px; }
+
+.topbar .spacer { flex: 1; }
+
+.pills { display: flex; gap: 9px; align-items: center; }
+.pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 31px; padding: 0 13px;
+  background: rgba(255, 255, 255, .045);
+  border: 1px solid var(--stroke-2);
+  border-radius: 999px;
+  font-size: 12.5px; color: var(--text-1); white-space: nowrap;
+}
+.pill b { color: var(--text-0); font-weight: 600; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok);
+       box-shadow: 0 0 0 0 rgba(52, 211, 153, .55); animation: pulse 2.4s infinite; }
+.dot.idle { background: var(--text-2); animation: none; }
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(52, 211, 153, .5); }
+  70%  { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+}
+
+/* ============================ 主栅格 ============================ */
+.grid-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.62fr) minmax(340px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.stack { display: flex; flex-direction: column; gap: 18px; }
+
+/* ============================ 面板 ============================ */
+.panel {
+  background: linear-gradient(160deg, rgba(27, 34, 55, .72), rgba(14, 18, 32, .78));
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-l);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.panel-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--stroke);
+  background: rgba(255, 255, 255, .022);
+}
+.panel-head h2 { font-size: 14px; font-weight: 650; letter-spacing: .4px; }
+.panel-head .hint { font-size: 12px; color: var(--text-2); margin-left: auto; }
+.panel-body { padding: 18px; }
+
+/* ============================ 画面区 ============================ */
+.viewport {
+  position: relative; aspect-ratio: 16 / 9; width: 100%;
+  background:
+    linear-gradient(180deg, #0d1424 0%, #131c30 46%, #0b1120 100%);
+  border-radius: var(--radius-m); overflow: hidden;
+}
+.viewport svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.viewport .corner {
+  position: absolute; width: 22px; height: 22px;
+  border: 2px solid var(--stroke-glow); opacity: .75;
+}
+.viewport .corner.tl { top: 12px; left: 12px; border-right: 0; border-bottom: 0; border-radius: 6px 0 0 0; }
+.viewport .corner.tr { top: 12px; right: 12px; border-left: 0; border-bottom: 0; border-radius: 0 6px 0 0; }
+.viewport .corner.bl { bottom: 12px; left: 12px; border-right: 0; border-top: 0; border-radius: 0 0 0 6px; }
+.viewport .corner.br { bottom: 12px; right: 12px; border-left: 0; border-top: 0; border-radius: 0 0 6px 0; }
+.viewport .rec {
+  position: absolute; top: 14px; left: 16px;
+  display: flex; align-items: center; gap: 7px;
+  font-size: 11.5px; color: #fecdd3; letter-spacing: .6px;
+}
+.viewport .rec .dot { background: var(--danger); animation: none; box-shadow: none; }
+.viewport .stamp {
+  position: absolute; right: 16px; bottom: 13px;
+  font-family: var(--mono); font-size: 11.5px; color: var(--text-1);
+  background: rgba(8, 11, 20, .62); padding: 3px 9px; border-radius: 6px;
+  border: 1px solid var(--stroke);
+}
+.viewport .tagchip {
+  position: absolute; padding: 3px 9px; border-radius: 6px;
+  font-size: 11.5px; font-weight: 600; white-space: nowrap;
+  background: rgba(56, 189, 248, .17); color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, .38);
+  backdrop-filter: blur(6px);
+}
+.viewport .tagchip.warn { background: rgba(251, 191, 36, .16); color: #fcd34d;
+                          border-color: rgba(251, 191, 36, .4); }
+.viewport .tagchip.violet { background: rgba(167, 139, 250, .16); color: #c4b5fd;
+                            border-color: rgba(167, 139, 250, .4); }
+
+/* 骨架关键点 */
+.kp { fill: #7dd3fc; filter: drop-shadow(0 0 4px rgba(56, 189, 248, .95)); }
+.kp.face { fill: #c4b5fd; filter: drop-shadow(0 0 4px rgba(167, 139, 250, .95)); }
+.kp.hand { fill: #6ee7b7; filter: drop-shadow(0 0 4px rgba(110, 231, 183, .95)); }
+.limb { stroke: rgba(125, 211, 252, .5); stroke-width: 1.4; fill: none; stroke-linecap: round; }
+.limb.hand { stroke: rgba(110, 231, 183, .5); }
+
+/* ============================ 专注度仪表 ============================ */
+.gauge-wrap { display: flex; align-items: center; gap: 20px; }
+.gauge { position: relative; width: 152px; height: 152px; flex: none; }
+.gauge svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.gauge .track { stroke: rgba(255, 255, 255, .08); }
+.gauge .val { transition: stroke-dashoffset .7s cubic-bezier(.22, 1, .36, 1); stroke-linecap: round; }
+.gauge .center {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 1px;
+}
+.gauge .big { font-size: 38px; font-weight: 750; line-height: 1.05; }
+.gauge .lv { font-size: 12px; padding: 1px 10px; border-radius: 999px; font-weight: 600; }
+
+.gauge-meta { display: flex; flex-direction: column; gap: 11px; flex: 1; min-width: 0; }
+.meta-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.meta-row .k { font-size: 12.5px; color: var(--text-1); }
+.meta-row .v { font-size: 13.5px; font-weight: 600; }
+.chip {
+  display: inline-block; padding: 2px 9px; border-radius: 6px; font-size: 11.5px;
+  background: rgba(255, 255, 255, .05); border: 1px solid var(--stroke-2); color: var(--text-1);
+}
+.chip.ok { color: var(--ok); border-color: rgba(52, 211, 153, .35); background: rgba(52, 211, 153, .1); }
+.chip.warn { color: var(--warn); border-color: rgba(251, 191, 36, .35); background: rgba(251, 191, 36, .1); }
+.chip.danger { color: var(--danger); border-color: rgba(251, 113, 133, .35); background: rgba(251, 113, 133, .1); }
+
+/* ============================ 图表 ============================ */
+.chart { width: 100%; }
+.chart svg { width: 100%; display: block; }
+.chart .axis { stroke: rgba(255, 255, 255, .09); stroke-width: 1; }
+.chart .grid { stroke: rgba(255, 255, 255, .055); stroke-width: 1; stroke-dasharray: 3 4; }
+.chart .line { fill: none; stroke: url(#lineGrad); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.chart .area { fill: url(#areaGrad); opacity: .8; }
+.chart .lbl { fill: var(--text-2); font-size: 10px; font-family: var(--mono); }
+.chart .avg-line { stroke: rgba(255, 255, 255, .16); stroke-width: 1; stroke-dasharray: 4 4; }
+.chart .avg-lbl { fill: var(--text-2); font-size: 10px; font-family: var(--mono); }
+
+/* 行为分布条 */
+.bars { display: flex; flex-direction: column; gap: 9px; }
+.bar-row { display: grid; grid-template-columns: 84px 1fr 46px; align-items: center; gap: 11px; }
+.bar-row .name { font-size: 12.5px; color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar-track { display: block; height: 7px; background: rgba(255, 255, 255, .055); border-radius: 99px; overflow: hidden; }
+.bar-fill { display: block; height: 100%; border-radius: 99px; min-width: 2px;
+            transition: width .6s cubic-bezier(.22, 1, .36, 1); }
+.bar-row .pct { font-size: 12px; color: var(--text-1); text-align: right; font-family: var(--mono); }
+
+/* ============================ 事件表 ============================ */
+.ev-list { display: flex; flex-direction: column; }
+.ev {
+  display: grid; grid-template-columns: 74px 1fr 132px 96px; align-items: center;
+  gap: 14px; padding: 11px 18px;
+  border-bottom: 1px solid var(--stroke);
+  transition: background .16s;
+}
+.ev:hover { background: rgba(255, 255, 255, .028); }
+.ev:last-child { border-bottom: 0; }
+.ev .t { font-family: var(--mono); font-size: 12px; color: var(--text-2); }
+.ev .who { font-size: 13px; font-weight: 550; }
+.ev .who small { color: var(--text-2); font-weight: 400; margin-left: 7px; font-family: var(--mono); font-size: 11.5px; }
+.ev .kind { font-size: 12px; padding: 2px 9px; border-radius: 6px; justify-self: start; font-weight: 600; }
+.ev .kind.gaze { color: var(--warn); background: rgba(251, 191, 36, .12); border: 1px solid rgba(251, 191, 36, .32); }
+.ev .kind.low { color: var(--violet); background: rgba(167, 139, 250, .12); border: 1px solid rgba(167, 139, 250, .32); }
+.ev .val { font-family: var(--mono); font-size: 12px; color: var(--text-1); text-align: right; }
+.ev .thumb { width: 62px; height: 38px; border-radius: 6px; overflow: hidden;
+             background: linear-gradient(135deg, #1b2237, #0e1220); border: 1px solid var(--stroke-2); }
+.ev .empty { padding: 30px; text-align: center; color: var(--text-2); font-size: 13px; }
+
+/* ============================ 点名 ============================ */
+.roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 11px; }
+.person {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: var(--radius-m);
+  background: rgba(255, 255, 255, .032); border: 1px solid var(--stroke);
+}
+.person .ava {
+  width: 34px; height: 34px; border-radius: 10px; flex: none;
+  display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #0b1120;
+  background: linear-gradient(135deg, #7dd3fc, #a78bfa);
+}
+.person.away .ava { background: rgba(255, 255, 255, .08); color: var(--text-2); }
+.person .info { min-width: 0; }
+.person .nm { font-size: 13px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.person .st { font-size: 11px; color: var(--text-2); }
+.person.away .st { color: var(--warn); }
+
+/* ============================ 控件 ============================ */
+.controls { display: flex; gap: 11px; align-items: center; flex-wrap: wrap; }
+.btn {
+  height: 36px; padding: 0 18px; border-radius: var(--radius-s);
+  border: 1px solid var(--stroke-2); background: rgba(255, 255, 255, .05);
+  color: var(--text-0); font-size: 13px; font-weight: 550; font-family: var(--font);
+  cursor: pointer; transition: all .16s;
+}
+.btn:hover { background: rgba(255, 255, 255, .1); border-color: var(--stroke-glow); transform: translateY(-1px); }
+.btn.primary {
+  background: linear-gradient(135deg, #38bdf8, #6366f1);
+  border-color: transparent; color: #06121f; font-weight: 700;
+  box-shadow: 0 8px 22px -10px rgba(56, 189, 248, .8);
+}
+.btn.primary:hover { filter: brightness(1.08); }
+select, input[type="file"] {
+  height: 36px; padding: 0 12px; border-radius: var(--radius-s);
+  background: rgba(255, 255, 255, .05); border: 1px solid var(--stroke-2);
+  color: var(--text-0); font-size: 13px; font-family: var(--font);
+}
+select:focus, .btn:focus-visible { outline: 2px solid var(--stroke-glow); outline-offset: 2px; }
+
+/* ============================ 响应式 ============================ */
+@media (max-width: 1180px) {
+  .grid-main { grid-template-columns: 1fr; }
+  .ev { grid-template-columns: 64px 1fr 118px; }
+  .ev .thumb { display: none; }
+}
+@media (max-width: 680px) {
+  .shell { padding: 14px; }
+  .topbar { flex-wrap: wrap; }
+  .gauge-wrap { flex-direction: column; align-items: flex-start; }
+}
+
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ===================== 顶栏 ===================== -->
+  <header class="topbar">
+    <div class="brand">
+      <h1>慧察</h1>
+      <span class="tag">课堂专注度评估与行为智能感知平台</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="pills">
+      <span class="pill"><span class="dot" id="runDot"></span><span id="runState">待机</span></span>
+      <span class="pill">模型 <b id="modelName">—</b></span>
+      <span class="pill">分辨率 <b id="resText">—</b></span>
+      <span class="pill">帧率 <b class="num" id="fpsText">—</b> FPS</span>
+      <span class="pill">在场 <b class="num" id="presentText">—</b> 人</span>
+    </div>
+  </header>
+
+  <!-- ===================== 控制条 ===================== -->
+  <section class="panel">
+    <div class="panel-body" style="padding:14px 18px">
+      <div class="controls">
+        <select id="sourceSel">
+          <option value="mock">演示模式（内置模拟数据）</option>
+          <option value="upload">上传课堂视频</option>
+          <option value="camera">调用本机摄像头</option>
+        </select>
+        <select id="modelSel">
+          <option value="rtmpose-m">RTMPose-M · Halpe-136</option>
+          <option value="rtmpose-l">RTMPose-L · Halpe-136</option>
+          <option value="int8">RTMPose-M · INT8（边缘）</option>
+        </select>
+        <select id="precisionSel">
+          <option value="fp16">FP16</option>
+          <option value="int8">INT8</option>
+        </select>
+        <button class="btn primary" id="runBtn">▶ 开始分析</button>
+        <button class="btn" id="pauseBtn" disabled>⏸ 暂停</button>
+        <button class="btn" id="exportBtn">⭳ 导出报表</button>
+        <span style="flex:1"></span>
+        <span class="chip" id="backendChip">ONNX Runtime · TensorRT</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 主区 ===================== -->
+  <div class="grid-main">
+
+    <!-- 左列 -->
+    <div class="stack">
+      <!-- 画面 -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>实时画面</h2>
+          <span class="chip" id="sceneChip">普通授课</span>
+          <span class="hint">关键点 136 点 · 行为标签叠加</span>
+        </div>
+        <div class="panel-body">
+          <div class="viewport" id="viewport">
+            <span class="corner tl"></span><span class="corner tr"></span>
+            <span class="corner bl"></span><span class="corner br"></span>
+            <div class="rec"><span class="dot"></span>REC</div>
+            <div class="stamp" id="stamp">2026-10-27  14:32:08</div>
+            <svg id="sceneSvg" viewBox="0 0 960 540" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- 专注度曲线 -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>专注度时序曲线</h2>
+          <span class="hint" id="curveHint">近 120 帧 · 全班平均</span>
+        </div>
+        <div class="panel-body">
+          <div class="chart" id="chartWrap"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 右列 -->
+    <div class="stack">
+      <!-- 专注度仪表 -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>专注度评估</h2>
+          <span class="hint">几何量 + 模糊综合评价</span>
+        </div>
+        <div class="panel-body">
+          <div class="gauge-wrap">
+            <div class="gauge">
+              <svg viewBox="0 0 120 120">
+                <defs>
+                  <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#38bdf8" />
+                    <stop offset="100%" stop-color="#a78bfa" />
+                  </linearGradient>
+                </defs>
+                <circle class="track" cx="60" cy="60" r="52" fill="none" stroke-width="9" />
+                <circle class="val" id="gaugeVal" cx="60" cy="60" r="52" fill="none"
+                        stroke="url(#gaugeGrad)" stroke-width="9"
+                        stroke-dasharray="326.7" stroke-dashoffset="326.7" />
+              </svg>
+              <div class="center">
+                <div class="big num" id="gaugeNum">0.00</div>
+                <div class="lv" id="gaugeLv">—</div>
+              </div>
+            </div>
+            <div class="gauge-meta">
+              <div class="meta-row"><span class="k">专注度等级</span><span class="v" id="lvText">—</span></div>
+              <div class="meta-row"><span class="k">主导表情</span><span class="v" id="exprText">—</span></div>
+              <div class="meta-row"><span class="k">头部俯仰</span><span class="v num" id="pitchText">—</span></div>
+              <div class="meta-row"><span class="k">模糊算子</span><span class="v" id="opText">—</span></div>
+              <div class="meta-row"><span class="k">评分数（0–100）</span><span class="v num" id="scoreText">—</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 行为分布 -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>课堂行为分布</h2>
+          <span class="hint">15 类 · 累计统计</span>
+        </div>
+        <div class="panel-body">
+          <div class="bars" id="barsWrap"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===================== 事件表 ===================== -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>注意力分散事件</h2>
+      <span class="chip" id="evCount">0 条</span>
+      <span class="hint">视线偏移 / 持续低专注度 · 双路独立判定</span>
+    </div>
+    <div class="ev-list" id="evList"></div>
+  </section>
+
+  <!-- ===================== 点名 ===================== -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>课堂点名</h2>
+      <span class="chip" id="attCount">—</span>
+      <span class="hint">人脸识别 128 维特征 · 距离阈值 0.45 · 活体检测已启用</span>
+    </div>
+    <div class="panel-body">
+      <div class="roster" id="rosterWrap"></div>
+    </div>
+  </section>
+
+  <!-- ===================== 页脚 ===================== -->
+  <footer style="text-align:center;color:var(--text-2);font-size:12px;padding-top:6px">
+    慧察 · 项目总方案 v1.0 ｜ 数据与模型仅在本机处理，不上传任何服务器
+  </footer>
+</div>
+
+<script>
+/* ============================================================
+   mock.js —— 内置模拟数据：没有模型也能把界面完整跑起来
+   ★ 数据结构与真实后端完全一致：
+     kp136 = [136,3] (x, y, score)，索引遵循 Halpe-136
+       0–16    躯干 17 点（COCO 顺序）
+       17–37  左手 21 点
+       38–58  右手 21 点
+       59–126 面部 68 点（dlib 顺序）
+       127–135 扩展点
+     前端渲染与后端推送共用这一套结构，接真数据时前端零改动。
+   ============================================================ */
+
+const MOCK = (() => {
+  const NAMES = ['张思远', '李思彤', '王一鸣', '陈嘉禾', '刘子谦', '赵欣怡',
+                 '孙浩然', '周雨桐', '吴俊杰', '郑梦琪', '冯泽楷', '蒋若彤',
+                 '韩明轩', '沈嘉懿'];
+
+  const BEHAVIORS = ['正常坐姿', '低头写字', '伸懒腰', '举右手低', '举左手低',
+                     '举右手高', '举左手高', '起立', '抬手', '右转身',
+                     '左转身', '右转头', '左转头', '上课睡觉', '严重低头'];
+
+  const LEVELS = [
+    { id: 0, name: '优', color: '#34d399' },
+    { id: 1, name: '良', color: '#38bdf8' },
+    { id: 2, name: '中', color: '#fbbf24' },
+    { id: 3, name: '差', color: '#fb7185' },
+  ];
+  const EXPRS = [{ id: 0, name: '自然' }, { id: 1, name: '愉悦' },
+                 { id: 2, name: '困惑' }, { id: 3, name: '惊讶' }];
+  const OPS = ['M(Λ,V) 主因素突出型', 'M(Λ,+) 取小求和',
+               'M(*,V) 加权平均型', 'M(*,+) 乘求和'];
+
+  // ---- 可复现伪随机 ----
+  let seed = 20261027;
+  const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+  const pick = arr => arr[Math.floor(rnd() * arr.length)];
+
+  // 摄像机在教室后方：row0 最靠近讲台（画面上方、身形最小），row2 离镜头最近
+  const ROW_SCALE = [0.76, 0.92, 1.06];
+  const ROW_Y     = [232, 322, 420];
+  const ROW_X0    = [250, 215, 195];
+  const ROW_DX    = [150, 172, 285];
+  const ROW_N     = [4, 4, 3];
+
+  /* 生成 68 点面部关键点（dlib 顺序），围绕头中心构造 */
+  function makeFace68(cx, cy, r) {
+    const P = [];
+    // 0–16 下颌轮廓（半椭圆）
+    for (let i = 0; i < 17; i++) {
+      const t = i / 16, a = Math.PI * (0.08 + t * 0.84);
+      P.push([cx - Math.cos(a) * r, cy + Math.sin(a) * r * 1.18]);
+    }
+    // 17–26 双眉
+    for (let i = 0; i < 5; i++) {
+      P.push([cx - r * 0.72 + i * r * 0.18, cy - r * 0.34]);
+      P.push([cx + r * 0.18 + i * r * 0.18, cy - r * 0.34]);
+    }
+    // 27–35 鼻部
+    for (let i = 0; i < 9; i++) {
+      P.push([cx - r * 0.1 + (i % 3) * r * 0.06, cy - r * 0.18 + i * r * 0.05]);
+    }
+    // 36–41 左眼 / 42–47 右眼
+    for (let i = 0; i < 6; i++) {
+      P.push([cx - r * 0.42 + (i % 3) * r * 0.14, cy - r * 0.10 + Math.floor(i / 3) * r * 0.09]);
+      P.push([cx + r * 0.14 + (i % 3) * r * 0.14, cy - r * 0.10 + Math.floor(i / 3) * r * 0.09]);
+    }
+    // 48–59 外唇
+    for (let i = 0; i < 12; i++) {
+      const a = Math.PI * (0.06 + (i / 11) * 0.88);
+      P.push([cx - Math.cos(a) * r * 0.5, cy + r * 0.52 + Math.sin(a) * r * 0.16]);
+    }
+    // 60–67 内唇
+    for (let i = 0; i < 8; i++) {
+      const a = Math.PI * (0.1 + (i / 7) * 0.8);
+      P.push([cx - Math.cos(a) * r * 0.3, cy + r * 0.52 + Math.sin(a) * r * 0.08]);
+    }
+    return P.slice(0, 68);
+  }
+
+  /* 生成手部 21 点（腕 + 指节，围绕手心） */
+  function makeHand21(cx, cy, r, dir) {
+    const P = [[cx, cy]];
+    for (let f = 0; f < 4; f++) {
+      const fx = cx + dir * (6 + f * 4);
+      for (let j = 0; j < 4; j++) P.push([fx, cy - 5 + j * 3.2]);
+    }
+    P.push([cx + dir * 8, cy + 4]);   // 拇指
+    return P.slice(0, 21);
+  }
+
+  function makePerson(idx, row, col) {
+    const scale = ROW_SCALE[row];
+    const cx = ROW_X0[row] + col * ROW_DX[row] + (rnd() - 0.5) * 22;
+    const cy = ROW_Y[row] + (rnd() - 0.5) * 12;
+    const s = scale * 1.06;
+    const lean = (rnd() - 0.5) * 0.34;
+    const headDown = rnd() * 0.5;
+
+    const P = (dx, dy) => [cx + dx * s, cy + dy * s + lean * dx * s * 0.5];
+    const head = P(0, -62 + headDown * 26);
+
+    // ---- 0–16 躯干（COCO 顺序）----
+    const body = [
+      head,                                            // 0 nose
+      P(-5, -66 + headDown * 26), P(5, -66 + headDown * 26),
+      P(-11, -64 + headDown * 26), P(11, -64 + headDown * 26),
+      P(-19, -44 + headDown * 10), P(19, -44 + headDown * 10),
+      P(-28, -22 + headDown * 6), P(28, -22 + headDown * 6),
+      P(-30, 0), P(30, 0),
+      P(-13, 6), P(13, 6),
+      P(-15, 44), P(15, 44),
+      P(-16, 80), P(16, 80),
+    ];
+
+    // ---- 17–37 左手 / 38–58 右手 ----
+    const lh = makeHand21(P(-30, 0)[0] - 4 * s, P(-30, 0)[1] + 4 * s, 9 * s, -1);
+    const rh = makeHand21(P(30, 0)[0] + 4 * s, P(30, 0)[1] + 4 * s, 9 * s, 1);
+
+    // ---- 59–126 面部 68 点 ----
+    const face = makeFace68(head[0], head[1] + 2 * s, 10 * s);
+
+    // ---- 127–135 扩展点（头顶、颈中、髋中…）----
+    const extra = [
+      [head[0], head[1] - 12 * s],            // 127 头顶
+      [cx, cy - 44 * s], [cx, cy + 6 * s], [cx, cy + 44 * s],
+      [cx - 22 * s, cy - 44 * s], [cx + 22 * s, cy - 44 * s],
+      [cx - 15 * s, cy + 6 * s], [cx + 15 * s, cy + 6 * s],
+      [cx, cy - 62 * s],
+    ];
+
+    // ---- 打包成 136×3 ----
+    const kp136 = [];
+    body.forEach(p => kp136.push([p[0], p[1], 0.97]));
+    lh.forEach(p => kp136.push([p[0], p[1], 0.93]));
+    rh.forEach(p => kp136.push([p[0], p[1], 0.93]));
+    face.forEach(p => kp136.push([p[0], p[1], 0.88]));
+    extra.forEach(p => kp136.push([p[0], p[1], 0.85]));
+    while (kp136.length < 136) kp136.push([cx, cy, 0.0]);
+
+    return {
+      idx, track_id: 'ID-' + String(idx + 1).padStart(2, '0'),
+      name: NAMES[idx % NAMES.length],
+      kp136,
+      attention: 0.45 + rnd() * 0.45,
+      pitch: -22 + rnd() * 42,
+      gaze: (rnd() - 0.5) * 70,
+      expression: 0,
+      behavior: rnd() < 0.55 ? 1 : pick([0, 11, 12, 2]),
+      hasFace: rnd() < 0.85,
+      present: rnd() < 0.92,
+    };
+  }
+
+  function buildPeople() {
+    const ps = []; let i = 0;
+    for (let row = 0; row < 3; row++)
+      for (let c = 0; c < ROW_N[row]; c++) ps.push(makePerson(i++, row, c));
+    return ps;
+  }
+
+  const state = {
+    people: buildPeople(),
+    history: [], behCount: new Array(15).fill(0),
+    events: [], frame: 0, present: 0, fps: 15.2, running: false,
+  };
+  state.behCount[1] = 240; state.behCount[0] = 180; state.behCount[11] = 60;
+  state.behCount[12] = 46; state.behCount[2] = 22; state.behCount[5] = 14;
+  state.behCount[13] = 8; state.behCount[8] = 12; state.behCount[14] = 6;
+
+  function tick() {
+    state.frame++;
+    const t = state.frame / 2;
+    // 课堂节奏：约 44 帧一个"注意力周期"（讲解→提问→活动→回落）
+    const phase = (state.frame % 44) / 44;
+    const cycle = 0.62 + 0.26 * Math.sin(phase * Math.PI * 2 - Math.PI / 2)
+                      - (phase > 0.72 ? 0.18 : 0);
+    let sum = 0, cnt = 0;
+    state.people.forEach(p => {
+      if (!p.present) return;
+      p.attention = Math.max(0.10, Math.min(0.97,
+        p.attention * 0.86 + cycle * 0.14 + (rnd() - 0.5) * 0.055
+        - (p.behavior === 13 ? 0.03 : 0)));
+      p.pitch = Math.max(-60, Math.min(20, p.pitch + (rnd() - 0.5) * 4));
+      p.gaze = Math.max(-70, Math.min(70, p.gaze + (rnd() - 0.5) * 9));
+      if (rnd() < 0.02) p.behavior = pick([0, 1, 2, 11, 12, 13, 5]);
+      state.behCount[p.behavior]++;
+      sum += p.attention; cnt++;
+    });
+    state.present = cnt;
+    state.history.push({ t, v: cnt ? sum / cnt : 0 });
+    if (state.history.length > 120) state.history.shift();
+
+    if (state.frame % 9 === 0 && rnd() < 0.62) {
+      const p = state.people[Math.floor(rnd() * state.people.length)];
+      const isGaze = rnd() < 0.55;
+      state.events.unshift({
+        t: `00:${String(Math.floor(state.frame / 2 / 60)).padStart(2, '0')}:${String(Math.floor(state.frame / 2 % 60)).padStart(2, '0')}`,
+        name: p.name, id: p.track_id,
+        source: isGaze ? 'gaze' : 'low',
+        label: isGaze ? '视线偏移' : '持续低专注度',
+        value: isGaze ? (38 + rnd() * 22).toFixed(1) + '°' : (0.12 + rnd() * 0.14).toFixed(2),
+      });
+      if (state.events.length > 14) state.events.pop();
+    }
+    state.fps = 14.4 + rnd() * 2.2;
+  }
+
+  return { state, tick, BEHAVIORS, LEVELS, EXPRS, OPS, NAMES };
+})();
+
+/* ============================================================
+   app.js —— 渲染层：把后端（或模拟）数据画成界面
+   与后端解耦：优先走 WebSocket，失败则回落到 mock 演示模式
+   ============================================================ */
+
+const $ = id => document.getElementById(id);
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+/* ------------------------------------------------------------------
+   1. 场景（画面 + 骨架 + 标签）
+   ------------------------------------------------------------------ */
+function el(tag, attrs, parent) {
+  const n = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+
+/* ------------------------------------------------------------------
+   Halpe-136 索引约定（与后端、与真实模型输出完全一致）
+   ------------------------------------------------------------------ */
+const KP = {
+  NOSE: 0, L_EYE: 1, R_EYE: 2, L_EAR: 3, R_EAR: 4,
+  L_SH: 5, R_SH: 6, L_EL: 7, R_EL: 8, L_WR: 9, R_WR: 10,
+  L_HIP: 11, R_HIP: 12, L_KN: 13, R_KN: 14, L_ANK: 15, R_ANK: 16,
+  LHAND: 17, RHAND: 38, FACE: 59,
+};
+// 肢体连线（索引对）
+const LIMBS = [
+  ['L_SH', 'R_SH'], ['L_SH', 'L_EL'], ['L_EL', 'L_WR'], ['R_SH', 'R_EL'], ['R_EL', 'R_WR'],
+  ['L_SH', 'L_HIP'], ['R_SH', 'R_HIP'], ['L_HIP', 'R_HIP'],
+  ['L_HIP', 'L_KN'], ['L_KN', 'L_ANK'], ['R_HIP', 'R_KN'], ['R_KN', 'R_ANK'],
+];
+const BODY_PTS = ['L_SH', 'R_SH', 'L_EL', 'R_EL', 'L_WR', 'R_WR', 'L_HIP', 'R_HIP', 'L_KN', 'R_KN'];
+
+function renderScene() {
+  const svg = $('sceneSvg');
+  svg.innerHTML = '';
+
+  // ---- 教室背景：黑板 / 讲台 / 地面透视线 ----
+  const g0 = el('g', {}, svg);
+  el('rect', { x: 205, y: 20, width: 550, height: 88, rx: 6,
+               fill: 'rgba(255,255,255,.028)', stroke: 'rgba(255,255,255,.09)', 'stroke-width': 1.5 }, g0);
+  [[250, 44, 190], [250, 62, 260], [250, 80, 150], [560, 52, 130]].forEach(([x, y, w]) =>
+    el('line', { x1: x, y1: y, x2: x + w, y2: y,
+                 stroke: 'rgba(255,255,255,.10)', 'stroke-width': 2.4, 'stroke-linecap': 'round' }, g0));
+  el('line', { x1: 205, y1: 112, x2: 755, y2: 112, stroke: 'rgba(255,255,255,.13)', 'stroke-width': 2 }, g0);
+  el('rect', { x: 150, y: 138, width: 660, height: 6, rx: 3, fill: 'rgba(255,255,255,.07)' }, g0);
+  for (let i = 0; i < 4; i++) {
+    const y = 300 + i * 66;
+    el('line', { x1: 0, y1: y, x2: 960, y2: y, stroke: 'rgba(255,255,255,.03)', 'stroke-width': 1 }, g0);
+  }
+  const vg = el('radialGradient', { id: 'vig', cx: '50%', cy: '48%', r: '72%' }, g0);
+  el('stop', { offset: '55%', 'stop-color': '#000', 'stop-opacity': '0' }, vg);
+  el('stop', { offset: '100%', 'stop-color': '#000', 'stop-opacity': '.45' }, vg);
+  el('rect', { x: 0, y: 0, width: 960, height: 540, fill: 'url(#vig)' }, g0);
+
+  const g = el('g', {}, svg);
+  const people = MOCK.state.people.filter(p => p.present)
+    .slice().sort((a, b) => a.kp136[0][1] - b.kp136[0][1]);   // 远的人先画
+
+  people.forEach(p => {
+    const kp = p.kp136;
+    const gg = el('g', { opacity: 0.96 }, g);
+    const g_ = i => kp[i];
+
+    // 躯干与四肢
+    LIMBS.forEach(([a, b]) => {
+      const A = g_(KP[a]), B = g_(KP[b]);
+      el('line', { x1: A[0], y1: A[1], x2: B[0], y2: B[1], class: 'limb' }, gg);
+    });
+
+    // 头
+    const nose = g_(KP.NOSE);
+    el('circle', {
+      cx: nose[0], cy: nose[1], r: 11,
+      fill: 'rgba(167,139,250,.10)', stroke: 'rgba(196,181,253,.78)', 'stroke-width': 1.6
+    }, gg);
+
+    // 手部关键点（绿，取腕与指根）
+    [KP.LHAND, KP.LHAND + 5, KP.RHAND, KP.RHAND + 5].forEach(i => {
+      const q = g_(i);
+      el('circle', { cx: q[0], cy: q[1], r: 3.2, class: 'kp hand' }, gg);
+    });
+    // 面部关键点（紫）
+    [0, 2, 9, 15, 30, 36].forEach(k => {
+      const q = g_(KP.FACE + k);
+      el('circle', { cx: q[0], cy: q[1], r: 2, class: 'kp face' }, gg);
+    });
+    // 躯干关键点（蓝）
+    BODY_PTS.forEach(k => {
+      const q = g_(KP[k]);
+      el('circle', { cx: q[0], cy: q[1], r: 3, class: 'kp' }, gg);
+    });
+
+    // 课桌（画在人之后，形成前后遮挡）
+    const hip = g_(KP.L_HIP), ank = g_(KP.L_ANK);
+    const dk = hip[1] + (ank[1] - hip[1]) * 0.46;
+    const dw = 46 * (ank[1] - hip[1]) / 74;
+    el('rect', { x: hip[0] - dw, y: dk, width: dw * 2, height: 6, rx: 3,
+                 fill: 'rgba(255,255,255,.10)' }, gg);
+
+    // 头顶气泡：行为名 + 专注度值合并为一个，避免两个标签互相压叠
+    const label = MOCK.BEHAVIORS[p.behavior];
+    const isBad = p.behavior === 13 || p.behavior === 14;
+    const att = p.attention;
+    const attColor = att > 0.7 ? '#34d399' : att > 0.45 ? '#38bdf8'
+                  : att > 0.28 ? '#fbbf24' : '#fb7185';
+
+    const labW = label.length * 12 + 10;
+    const wpx = labW + 46;
+    const bx = nose[0] - wpx / 2;
+    const by = nose[1] - 40;
+
+    el('rect', {
+      x: bx, y: by, width: wpx, height: 22, rx: 7,
+      fill: isBad ? 'rgba(20,16,8,.88)' : 'rgba(14,18,32,.88)',
+      stroke: isBad ? 'rgba(251,191,36,.5)' : 'rgba(167,139,250,.45)',
+      'stroke-width': 1
+    }, gg);
+
+    const t1 = el('text', {
+      x: bx + 9, y: by + 15, 'font-size': 11.5, 'font-weight': 600,
+      fill: isBad ? '#fcd34d' : '#c4b5fd'
+    }, gg);
+    t1.textContent = label;
+
+    el('line', { x1: bx + labW + 4, y1: by + 6, x2: bx + labW + 4, y2: by + 16,
+                 stroke: 'rgba(255,255,255,.16)', 'stroke-width': 1 }, gg);
+
+    const t2 = el('text', {
+      x: bx + labW + 10, y: by + 15, 'font-size': 11.5, 'font-weight': 700,
+      fill: attColor, 'font-family': 'var(--mono)'
+    }, gg);
+    t2.textContent = att.toFixed(2);
+  });
+}
+
+/* ------------------------------------------------------------------
+   2. 专注度仪表
+   ------------------------------------------------------------------ */
+function renderGauge(avg, pitch, exprId, opId, score100) {
+  const lv = avg > 0.72 ? 0 : avg > 0.45 ? 1 : avg > 0.28 ? 2 : 3;
+  const meta = MOCK.LEVELS[lv];
+  const C = 2 * Math.PI * 52;
+
+  $('gaugeVal').setAttribute('stroke-dashoffset', String(C * (1 - avg)));
+  $('gaugeVal').setAttribute('stroke', meta.color);
+  $('gaugeNum').textContent = avg.toFixed(2);
+  $('gaugeNum').style.color = meta.color;
+  $('gaugeLv').textContent = meta.name;
+  $('gaugeLv').style.color = meta.color;
+  $('gaugeLv').style.background = meta.color + '22';
+
+  $('lvText').innerHTML = `<span class="chip" style="color:${meta.color};border-color:${meta.color}55;background:${meta.color}18">${meta.name}</span>`;
+  $('exprText').textContent = MOCK.EXPRS[exprId].name;
+  $('pitchText').textContent = pitch.toFixed(1) + '°';
+  $('opText').innerHTML = `<span class="chip">${MOCK.OPS[opId]}</span>`;
+  $('scoreText').textContent = score100.toFixed(1);
+}
+
+/* ------------------------------------------------------------------
+   3. 专注度曲线
+   ------------------------------------------------------------------ */
+function renderChart() {
+  const data = MOCK.state.history;
+  const wrap = $('chartWrap');
+  if (!data.length) { wrap.innerHTML = ''; return; }
+
+  const W = 1000, H = 210, PL = 38, PR = 14, PT = 14, PB = 26;
+  const iw = W - PL - PR, ih = H - PT - PB;
+  const n = data.length;
+  const X = i => PL + (n <= 1 ? iw / 2 : (i / (n - 1)) * iw);
+  const Y = v => PT + (1 - v) * ih;
+
+  const svg = document.createElementNS(SVGNS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.style.height = '210px';
+
+  const defs = document.createElementNS(SVGNS, 'defs');
+  defs.innerHTML = `
+    <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity=".16"/>
+      <stop offset="60%" stop-color="#38bdf8" stop-opacity=".05"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </linearGradient>`;
+  svg.appendChild(defs);
+
+  // 网格与刻度
+  [0, .25, .5, .75, 1].forEach(v => {
+    const y = Y(v);
+    const l = document.createElementNS(SVGNS, 'line');
+    l.setAttribute('x1', PL); l.setAttribute('x2', W - PR);
+    l.setAttribute('y1', y); l.setAttribute('y2', y); l.setAttribute('class', 'grid');
+    svg.appendChild(l);
+    const t = document.createElementNS(SVGNS, 'text');
+    t.setAttribute('x', PL - 8); t.setAttribute('y', y + 3.5);
+    t.setAttribute('text-anchor', 'end'); t.setAttribute('class', 'lbl');
+    t.textContent = v.toFixed(2);
+    svg.appendChild(t);
+  });
+
+  // 面积 + 折线
+  const dLine = data.map((d, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(d.v).toFixed(1)}`).join(' ');
+  const area = document.createElementNS(SVGNS, 'path');
+  area.setAttribute('d', `${dLine} L${X(n - 1).toFixed(1)},${PT + ih} L${X(0).toFixed(1)},${PT + ih} Z`);
+  area.setAttribute('class', 'area');
+  svg.appendChild(area);
+
+  const path = document.createElementNS(SVGNS, 'path');
+  path.setAttribute('d', dLine); path.setAttribute('class', 'line');
+  svg.appendChild(path);
+
+  // 末端点
+  const last = data[n - 1];
+  const c = document.createElementNS(SVGNS, 'circle');
+  c.setAttribute('cx', X(n - 1)); c.setAttribute('cy', Y(last.v)); c.setAttribute('r', 4);
+  c.setAttribute('fill', '#a78bfa');
+  c.setAttribute('filter', 'drop-shadow(0 0 6px rgba(167,139,250,.9))');
+  svg.appendChild(c);
+
+  // X 轴
+  const ax = document.createElementNS(SVGNS, 'line');
+  ax.setAttribute('x1', PL); ax.setAttribute('x2', W - PR);
+  ax.setAttribute('y1', PT + ih); ax.setAttribute('y2', PT + ih); ax.setAttribute('class', 'axis');
+  svg.appendChild(ax);
+  const xa = document.createElementNS(SVGNS, 'text');
+  xa.setAttribute('x', PL); xa.setAttribute('y', H - 6); xa.setAttribute('class', 'lbl');
+  xa.textContent = '-120 帧';
+  svg.appendChild(xa);
+  const xb = document.createElementNS(SVGNS, 'text');
+  xb.setAttribute('x', W - PR); xb.setAttribute('y', H - 6);
+  xb.setAttribute('text-anchor', 'end'); xb.setAttribute('class', 'lbl');
+  xb.textContent = '当前';
+  svg.appendChild(xb);
+
+  wrap.innerHTML = '';
+  wrap.appendChild(svg);
+}
+
+/* ------------------------------------------------------------------
+   4. 行为分布条
+   ------------------------------------------------------------------ */
+const BEH_COLORS = ['#38bdf8', '#a78bfa', '#34d399', '#fbbf24', '#fb7185'];
+function renderBars() {
+  const cnt = MOCK.state.behCount;
+  const total = cnt.reduce((a, b) => a + b, 0) || 1;
+  const order = cnt.map((v, i) => ({ v, i })).sort((a, b) => b.v - a.v).slice(0, 8);
+  const wrap = $('barsWrap');
+  wrap.innerHTML = '';
+  order.forEach((o, k) => {
+    const pct = o.v / total * 100;
+    const row = document.createElement('div');
+    row.className = 'bar-row';
+    row.innerHTML = `
+      <span class="name">${MOCK.BEHAVIORS[o.i]}</span>
+      <span class="bar-track"><span class="bar-fill" style="width:${pct.toFixed(1)}%;
+        background:linear-gradient(90deg,${BEH_COLORS[k % BEH_COLORS.length]},
+        ${BEH_COLORS[(k + 1) % BEH_COLORS.length]})"></span></span>
+      <span class="pct">${pct.toFixed(1)}%</span>`;
+    wrap.appendChild(row);
+  });
+}
+
+/* ------------------------------------------------------------------
+   5. 事件表
+   ------------------------------------------------------------------ */
+function renderEvents() {
+  const wrap = $('evList');
+  const evs = MOCK.state.events;
+  $('evCount').textContent = evs.length + ' 条';
+  if (!evs.length) {
+    wrap.innerHTML = '<div class="empty">当前无注意力分散事件</div>';
+    return;
+  }
+  wrap.innerHTML = evs.map(e => `
+    <div class="ev">
+      <span class="t">${e.t}</span>
+      <span class="who">${e.name}<small>${e.id}</small></span>
+      <span class="kind ${e.source}">${e.label}</span>
+      <span class="val">${e.value}</span>
+    </div>`).join('');
+}
+
+/* ------------------------------------------------------------------
+   6. 点名
+   ------------------------------------------------------------------ */
+function renderRoster() {
+  const ps = MOCK.state.people;
+  const seen = ps.filter(p => p.present).length;
+  $('attCount').textContent = seen + ' / ' + ps.length + ' 到场';
+  $('presentText').textContent = seen;
+  const wrap = $('rosterWrap');
+  wrap.innerHTML = ps.map(p => {
+    const initial = p.name.slice(0, 1);
+    return `<div class="person ${p.present ? '' : 'away'}">
+      <span class="ava">${initial}</span>
+      <span class="info">
+        <div class="nm">${p.name}</div>
+        <div class="st">${p.present ? '已识别' : '未出现'}</div>
+      </span>
+    </div>`;
+  }).join('');
+}
+
+/* ------------------------------------------------------------------
+   7. 主循环
+   ------------------------------------------------------------------ */
+function avgAttention() {
+  const ps = MOCK.state.people.filter(p => p.present);
+  if (!ps.length) return 0;
+  return ps.reduce((a, p) => a + p.attention, 0) / ps.length;
+}
+function avgPitch() {
+  const ps = MOCK.state.people.filter(p => p.present);
+  if (!ps.length) return 0;
+  return ps.reduce((a, p) => a + p.pitch, 0) / ps.length;
+}
+
+function refresh() {
+  const avg = avgAttention();
+  const pitch = avgPitch();
+  // 主导表情：与专注度等级保持语义一致，避免"等级良却显示困惑"的矛盾
+  const exprId = avg > 0.72 ? 1 : avg > 0.50 ? 0 : avg > 0.32 ? 2 : 3;
+  renderScene();
+  renderGauge(avg, pitch, exprId, 3, avg * 100);
+  renderChart();
+  renderBars();
+  renderEvents();
+  renderRoster();
+  $('fpsText').textContent = MOCK.state.fps.toFixed(1);
+  $('stamp').textContent = '2026-10-27  14:' + String(30 + Math.floor(MOCK.state.frame / 2) % 30).padStart(2, '0') + ':' + String(MOCK.state.frame % 60).padStart(2, '0');
+}
+
+let timer = null;
+let ws = null;
+
+/* ------------------------------------------------------------------
+   8. WebSocket 接入：连上真实后端就用真实数据，连不上就留在演示模式
+   ------------------------------------------------------------------ */
+function connectWS() {
+  try {
+    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+    ws = new WebSocket(`${proto}://${location.host}/ws`);
+    ws.onmessage = ev => {
+      let d;
+      try { d = JSON.parse(ev.data); } catch (e) { return; }
+      if (!d || !d.people) return;                  // 后端还没推真实帧
+      MOCK.state.people = d.people;
+      MOCK.state.history = d.history || [];
+      MOCK.state.behCount = d.behCount || MOCK.state.behCount;
+      MOCK.state.events = d.events || [];
+      MOCK.state.fps = d.fps || MOCK.state.fps;
+      MOCK.state.present = d.present || 0;
+      $('runState').textContent = '实时接入';
+      refresh();
+    };
+    ws.onerror = () => { ws = null; };
+    ws.onclose = () => { ws = null; };
+  } catch (e) { ws = null; }
+}
+
+function start() {
+  MOCK.state.running = true;
+  $('runDot').classList.remove('idle');
+  $('runState').textContent = '分析中';
+  $('pauseBtn').disabled = false;
+  $('runBtn').textContent = '⏹ 停止分析';
+  if (timer) clearInterval(timer);
+  timer = setInterval(() => { MOCK.tick(); refresh(); }, 900);
+}
+function stop() {
+  MOCK.state.running = false;
+  $('runDot').classList.add('idle');
+  $('runState').textContent = '已停止';
+  $('pauseBtn').disabled = true;
+  $('runBtn').textContent = '▶ 开始分析';
+  if (timer) { clearInterval(timer); timer = null; }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  $('runBtn').addEventListener('click', () => MOCK.state.running ? stop() : start());
+  $('pauseBtn').addEventListener('click', stop);
+  $('exportBtn').addEventListener('click', () => {
+    const rows = MOCK.state.events.map(e =>
+      [e.t, e.name, e.id, e.label, e.value].join(',')).join('\n');
+    const blob = new Blob(['时刻,姓名,目标ID,事件类型,证据值\n' + rows],
+      { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '慧察_注意力分散事件.csv';
+    a.click();
+  });
+  $('modelSel').addEventListener('change', e => { $('modelName').textContent = e.target.value; });
+  $('modelName').textContent = $('modelSel').value;
+  $('resText').textContent = '1920×1080';
+
+  for (let i = 0; i < 40; i++) MOCK.tick();   // 预填曲线
+  refresh();
+  connectWS();          // 尝试接真实后端，失败则留在演示模式
+  start();
+});
+
+</script>
+</body>
+</html>

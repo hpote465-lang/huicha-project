@@ -1,0 +1,711 @@
+# -*- coding: utf-8 -*-
+"""
+server.py —— 慧察演示服务后端
+
+职责：
+  1. 提供 REST 接口（启动/停止/上传/配置/人脸库/摄像头/报告）
+  2. 通过 WebSocket 向前端逐帧推送结果
+  3. 托管前端静态文件（构建后的 dist/）
+
+★ 推送的数据结构与前端 src/data/store.js 完全一致，
+  因此前端换成真数据时**一行都不用改**。
+
+运行：
+    pip install fastapi uvicorn numpy opencv-python pyyaml
+    python backend/server.py --port 8000
+
+    前端开发模式（vite 代理 /api 与 /ws 到本服务）：
+        cd frontend && npm run dev
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import csv
+import io
+import json
+import os
+import sys
+import threading
+import time
+from typing import Any, Dict, List, Optional
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+try:
+    from fastapi import (FastAPI, HTTPException, Request,
+                         WebSocket, WebSocketDisconnect)
+    from fastapi.middleware.cors import CORSMiddleware
+    from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
+    from fastapi.staticfiles import StaticFiles
+    FASTAPI_OK = True
+except ImportError:
+    FASTAPI_OK = False
+
+from huicha.common import config as cfg
+from huicha.common.types import BEHAVIORS, LEVELS
+from huicha.perception.facebank import FaceBank
+from huicha.pipeline import Pipeline
+
+#: 前端构建产物目录
+DIST_DIR = os.path.join(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__))), 'frontend', 'dist')
+
+
+# ==================================================================
+# 运行时
+# ==================================================================
+class Runtime:
+    """演示会话的运行时状态"""
+
+    def __init__(self) -> None:
+        self.pipeline = Pipeline()
+        self.running = False
+        self.source = 'mock'
+        self.model = 'rtmpose-m'
+        self.precision = 'fp16'
+        self.thread: Optional[threading.Thread] = None
+        self.stop_flag = threading.Event()
+        self.latest: Optional[Dict[str, Any]] = None
+        self.latest_lock = threading.Lock()
+        self.started_at = time.time()
+        self.video_path: Optional[str] = None
+        self.camera_index = 0
+        self.error = ''
+        self.frames = 0
+        # 专注度统计（供 /api/report 用）
+        self.att_sum = 0.0
+        self.att_n = 0
+        self.att_min = 1.0
+        self.att_max = 0.0
+        self.level_hist = [0, 0, 0, 0]
+        #: 四档等级阈值（启动时取一次，不要每帧都读 yaml）
+        self.level_thresholds = cfg.all_thresholds().get('levelThresholds') or [
+            [0.72, 0], [0.45, 1], [0.28, 2], [0.0, 3]]
+
+    # ------------------------------------------------------------ 推帧
+    def publish(self, payload: Dict[str, Any]) -> None:
+        with self.latest_lock:
+            self.latest = payload
+        self.frames += 1
+        # 累计专注度统计：每帧取在场学生的平均分
+        people = payload.get('people') or []
+        vals = [float(p.get('attention', 0.0)) for p in people if p.get('present')]
+        if vals:
+            avg = sum(vals) / len(vals)
+            self.att_sum += avg
+            self.att_n += 1
+            self.att_min = min(self.att_min, avg)
+            self.att_max = max(self.att_max, avg)
+            for p in people:
+                if not p.get('present'):
+                    continue
+                lv = self._level_of(float(p.get('attention', 0.0)))
+                self.level_hist[lv] += 1
+
+    def _level_of(self, v: float) -> int:
+        """专注度 → 四档等级（与 attention.yaml 的 level_thresholds 一致）"""
+        for thr, lvl in self.level_thresholds:
+            if v >= float(thr):
+                return int(lvl)
+        return 3
+
+    def get_latest(self) -> Optional[Dict[str, Any]]:
+        with self.latest_lock:
+            return self.latest
+
+    def reset_stats(self) -> None:
+        self.frames = 0
+        self.att_sum = 0.0
+        self.att_n = 0
+        self.att_min = 1.0
+        self.att_max = 0.0
+        self.level_hist = [0, 0, 0, 0]
+
+    # ------------------------------------------------------------ 跑视频
+    def start(self, source: str = 'mock',
+              video_path: Optional[str] = None,
+              camera_index: int = 0) -> None:
+        self.stop()
+        self.source = source
+        self.video_path = video_path
+        self.camera_index = int(camera_index)
+        self.pipeline.reset()
+        self.reset_stats()
+        self.error = ''
+        self.stop_flag.clear()
+        self.running = True
+        self.started_at = time.time()
+        self.thread = threading.Thread(target=self._worker, daemon=True)
+        self.thread.start()
+
+    def stop(self) -> None:
+        self.stop_flag.set()
+        self.running = False
+        if self.thread and self.thread.is_alive():
+            self.thread.join(timeout=3.0)
+        self.thread = None
+
+    def _worker(self) -> None:
+        """后台线程：跑管线并把结果塞进 latest"""
+        try:
+            if self.source == 'upload' and self.video_path \
+                    and os.path.exists(self.video_path):
+                for res in self.pipeline.run_video(self.video_path):
+                    if self.stop_flag.is_set():
+                        break
+                    self.publish(res.to_dict())
+                    time.sleep(1.0 / 15.0)
+            elif self.source == 'camera':
+                self._worker_camera()
+            else:
+                # 演示模式：没有视频源时持续跑仿真帧
+                import numpy as np
+                blank = np.zeros((720, 1280, 3), dtype=np.uint8)
+                # ★ 仿真按约定的 15fps 走时间轴：
+                #   若用真实处理耗时当 dt（仿真一帧只要几毫秒），
+                #   「持续 6 秒」的判定要攒上千帧才成立 → 事件永远不触发。
+                self.pipeline.set_fixed_dt(1.0 / 15.0)
+                while not self.stop_flag.is_set():
+                    res = self.pipeline.process_frame(blank)
+                    self.publish(res.to_dict())
+                    time.sleep(1.0 / 15.0)
+        except Exception as e:                                    # noqa: BLE001
+            self.error = f'运行异常：{e!r}'
+            print(f'[pipeline] 运行异常: {e!r}')
+        finally:
+            self.running = False
+
+    def _worker_camera(self) -> None:
+        """摄像头实时输入"""
+        import cv2
+        cap = cv2.VideoCapture(self.camera_index)
+        if not cap.isOpened():
+            self.error = (f'无法打开摄像头（设备号 {self.camera_index}）。'
+                          '请检查设备是否被占用、或改用上传视频模式。')
+            print(f'[camera] {self.error}')
+            return
+        try:
+            cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
+            cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
+            while not self.stop_flag.is_set():
+                ok, frame = cap.read()
+                if not ok:
+                    self.error = '摄像头读取失败（可能被其他程序占用）'
+                    break
+                res = self.pipeline.process_frame(frame)
+                self.publish(res.to_dict())
+                time.sleep(1.0 / 15.0)
+        finally:
+            cap.release()
+
+
+RUNTIME = Runtime()
+
+
+# ==================================================================
+# 工具
+# ==================================================================
+async def read_payload(request: Request) -> Dict[str, Any]:
+    """
+    同时兼容 JSON body 与表单 body。
+
+    前端设置页用 JSON、控制条用 Form，两种都得认。
+    """
+    ctype = (request.headers.get('content-type') or '').lower()
+    if 'application/json' in ctype:
+        try:
+            data = await request.json()
+            return data if isinstance(data, dict) else {}
+        except Exception:
+            return {}
+    if 'multipart/form-data' in ctype:
+        return await read_multipart(request)
+    try:
+        form = await request.form()
+        return {k: v for k, v in form.items()}
+    except Exception:
+        return {}
+
+
+async def read_multipart(request: Request) -> Dict[str, Any]:
+    """
+    解析 multipart/form-data，**不依赖 python-multipart**。
+
+    ★ 为什么不用 FastAPI 的 File() / Form()：
+      那两个参数在**注册路由时**就会去 import python-multipart，
+      机器上没装这个包 → 整个服务直接起不来，连普通接口都用不了。
+      而本机 pip 走不通代理，装不上。
+      所以这里用标准库的 cgi.FieldStorage 自己解析：
+      文本字段拿到 str，文件字段拿到 {'filename', 'content'}（bytes）。
+    """
+    ctype = request.headers.get('content-type') or ''
+    raw = await request.body()
+    env = {
+        'REQUEST_METHOD': 'POST',
+        'CONTENT_TYPE': ctype,
+        'CONTENT_LENGTH': str(len(raw)),
+    }
+    try:
+        import cgi
+    except ImportError:
+        cgi = None                                     # Python 3.13+ 移除了 cgi
+    if cgi is not None:
+        try:
+            fs = cgi.FieldStorage(fp=io.BytesIO(raw),
+                                  headers=request.headers, environ=env)
+            out: Dict[str, Any] = {}
+            for key in fs.keys():
+                item = fs[key]
+                if isinstance(item, list):
+                    item = item[0]
+                if getattr(item, 'filename', None):
+                    out[key] = {'filename': item.filename,
+                                'content': item.file.read()}
+                else:
+                    out[key] = item.value
+            return out
+        except Exception:
+            pass
+    # 回退：交给 starlette（需要 python-multipart）
+    try:
+        form = await request.form()
+        out2: Dict[str, Any] = {}
+        for k, v in form.items():
+            out2[k] = v
+        return out2
+    except Exception:
+        return {}
+
+
+def _csv_bytes(header: List[str], rows: List[List[Any]]) -> bytes:
+    """生成带 UTF-8 BOM 的 CSV（Excel 直开不乱码）"""
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(header)
+    for r in rows:
+        w.writerow(r)
+    return buf.getvalue().encode('utf-8-sig')
+
+
+def _csv_response(data: bytes, filename: str) -> Response:
+    return Response(
+        content=data,
+        media_type='text/csv; charset=utf-8',
+        headers={'Content-Disposition': f'attachment; filename="{filename}"'},
+    )
+
+
+# ==================================================================
+# 应用
+# ==================================================================
+if FASTAPI_OK:
+    app = FastAPI(title='慧察演示服务', version='1.1')
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=['*'], allow_methods=['*'], allow_headers=['*'])
+
+    # ---------------------------------------------------------- 页面
+    @app.get('/')
+    async def index():
+        """优先托管构建后的前端；没有构建产物时给出提示"""
+        dist_index = os.path.join(DIST_DIR, 'index.html')
+        if os.path.exists(dist_index):
+            return FileResponse(dist_index)
+        return {
+            'ok': True,
+            'message': '前端尚未构建。开发模式请用 npm run dev（Vite 会代理 /api 与 /ws 到本服务）；'
+                       '或执行 npm run build 后刷新本页面。',
+            'api': '/docs',
+            'health': '/api/health',
+        }
+
+    # ---------------------------------------------------------- 健康检查
+    @app.get('/api/health')
+    async def health():
+        return {'ok': True, 'running': RUNTIME.running,
+                'elapsed': round(time.time() - RUNTIME.started_at, 1),
+                'frames': RUNTIME.frames,
+                'source': RUNTIME.source,
+                'error': RUNTIME.error,
+                **RUNTIME.pipeline.snapshot()}
+
+    # ---------------------------------------------------------- 启停
+    @app.post('/api/start')
+    async def start(request: Request):
+        """
+        启动分析。
+
+        body: {"source": "mock|upload|camera", "model": "...", "precision": "...",
+               "camera_index": 0}
+        """
+        payload = await read_payload(request)
+        source = str(payload.get('source') or 'mock')
+        model = str(payload.get('model') or RUNTIME.model)
+        precision = str(payload.get('precision') or RUNTIME.precision)
+        cam = int(payload.get('camera_index') or 0)
+        RUNTIME.model = model
+        RUNTIME.precision = precision
+        if source == 'upload' and not RUNTIME.video_path:
+            source = 'mock'
+        RUNTIME.start(source=source, video_path=RUNTIME.video_path,
+                      camera_index=cam)
+        return {'ok': True, 'source': source, 'model': model,
+                'precision': precision, 'camera_index': cam}
+
+    @app.post('/api/stop')
+    async def stop():
+        RUNTIME.stop()
+        return {'ok': True}
+
+    # ---------------------------------------------------------- 上传视频
+    @app.post('/api/upload')
+    async def upload(request: Request):
+        """上传课堂视频并立即开始分析"""
+        form = await read_multipart(request)
+        f = form.get('file') or form.get('video')
+        if not isinstance(f, dict) or 'content' not in f:
+            raise HTTPException(400, '没有收到文件（表单字段名应为 file）')
+        name = os.path.basename(str(f.get('filename') or 'video.mp4'))
+        if not name:
+            name = 'video.mp4'
+        os.makedirs('uploads', exist_ok=True)
+        dst = os.path.join('uploads', name)
+        with open(dst, 'wb') as fp:
+            fp.write(f['content'])
+        RUNTIME.video_path = dst
+        RUNTIME.start(source='upload', video_path=dst)
+        return {'ok': True, 'path': dst, 'size': os.path.getsize(dst)}
+
+    # ---------------------------------------------------------- 摄像头
+    @app.post('/api/camera')
+    async def camera(request: Request):
+        """开启本机摄像头实时输入"""
+        payload = await read_payload(request)
+        idx = int(payload.get('device', payload.get('camera_index', 0)))
+        RUNTIME.start(source='camera', camera_index=idx)
+        return {'ok': True, 'source': 'camera', 'device': idx}
+
+    @app.post('/api/camera/stop')
+    async def camera_stop():
+        RUNTIME.stop()
+        return {'ok': True}
+
+    @app.get('/api/camera/devices')
+    async def camera_devices():
+        """枚举可用摄像头（用 OpenCV 逐个试开）"""
+        import cv2
+        found: List[Dict[str, Any]] = []
+        for i in range(6):
+            cap = cv2.VideoCapture(i)
+            ok = cap.isOpened()
+            if ok:
+                found.append({'index': i,
+                              'width': int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)),
+                              'height': int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))})
+            cap.release()
+        return {'devices': found}
+
+    # ---------------------------------------------------------- 数据查询
+    @app.get('/api/events')
+    async def events():
+        snap = RUNTIME.get_latest() or {}
+        return {'events': snap.get('events', [])}
+
+    @app.get('/api/attendance')
+    async def attendance():
+        """出勤明细（每行一个人）"""
+        return {'attendance': RUNTIME.pipeline.attendance_rows()}
+
+    @app.get('/api/behaviors')
+    async def behaviors():
+        """行为累计占比（行为统计页用）"""
+        cnt = RUNTIME.pipeline.beh_count
+        total = sum(cnt) or 1
+        return {'behaviors': [{'id': i, 'name': BEHAVIORS[i],
+                               'count': cnt[i], 'pct': cnt[i] / total * 100}
+                              for i in range(len(cnt))]}
+
+    @app.get('/api/persons')
+    async def persons():
+        snap = RUNTIME.get_latest() or {}
+        return {'persons': snap.get('people', [])}
+
+    # ---------------------------------------------------------- 配置
+    @app.get('/api/config')
+    async def get_config():
+        """前端启动时拉取，覆盖本地默认值"""
+        return cfg.all_thresholds()
+
+    @app.post('/api/config')
+    async def set_config(request: Request):
+        """设置页保存阈值 —— 写到 configs/calib.yaml"""
+        payload = await read_payload(request)
+        mapping = {
+            'gazeGate': 'gaze_gate',
+            'peepGate': 'peep_gate',
+            'attentionGate': 'attention_gate',
+            'lowDuration': 'low_duration',
+            'depthCorrection': 'depth_correction',
+            'faceDistanceGate': 'face_distance_gate',
+            'faceGeometryGate': 'face_geometry_gate',
+            'smoothAlpha': 'state.smooth_alpha',
+            'maxIncrement': 'state.max_increment',
+            'reidTimeout': 'state.reid_timeout',
+        }
+        values: Dict[str, Any] = {}
+        for k, v in (payload or {}).items():
+            key = mapping.get(k)
+            if key:
+                values[key] = v
+        if not values:
+            return {'ok': True, 'updated': {}, 'message': '没有可更新的字段'}
+        cfg.save_calib(values)
+        # 让运行中的实例用上新阈值
+        RUNTIME.pipeline.dispersion.gaze_gate = float(
+            cfg.get('calib', 'gaze_gate', 38.2))
+        RUNTIME.pipeline.dispersion.attention_gate = float(
+            cfg.get('calib', 'attention_gate', 0.45))
+        RUNTIME.pipeline.dispersion.low_duration = float(
+            cfg.get('calib', 'low_duration', 6))
+        RUNTIME.pipeline.pose.depth_correction = float(
+            cfg.get('calib', 'depth_correction', 1.0))
+        RUNTIME.pipeline.face.distance_gate = float(
+            cfg.get('calib', 'face_distance_gate', 0.45))
+        RUNTIME.pipeline.face.geometry_gate = float(
+            cfg.get('calib', 'face_geometry_gate', 0.15))
+        return {'ok': True, 'updated': values}
+
+    @app.post('/api/settings')
+    async def set_settings(request: Request):
+        """
+        /api/config 的别名。
+
+        ★ 前端设置页早期注释里写的是 /api/settings，
+          后端实际是 /api/config —— 两边对不上，保存按钮就一直是空操作。
+          这里保留别名，两个路径都能用。
+        """
+        return await set_config(request)
+
+    # ---------------------------------------------------------- 人脸库
+    @app.get('/api/roster')
+    async def roster_list():
+        """人脸库列表 + 概览"""
+        bank = FaceBank(cfg.get('face', 'facebank', 'data/labels/faces'))
+        return {'identities': bank.list_identities(), 'stats': bank.stats()}
+
+    @app.post('/api/roster')
+    async def roster_add(request: Request):
+        """
+        登记人脸。
+
+        两种方式：
+          1) multipart：name + file（jpg/png 人脸照片）
+             需要 face_recognition；没装会返回 501 并说明原因。
+          2) JSON：{"name": "张三", "encodings": [[128 个数], ...]}
+             或 {"name": "张三", "keypoints": [[136*3 个数], ...]}（几何描述子）
+        """
+        ctype = (request.headers.get('content-type') or '').lower()
+        bank = FaceBank(cfg.get('face', 'facebank', 'data/labels/faces'))
+
+        if 'multipart/form-data' in ctype:
+            form = await read_multipart(request)
+            who = str(form.get('name') or '').strip()
+            f = form.get('file')
+            if not who:
+                raise HTTPException(400, '缺少姓名（name）')
+            if not isinstance(f, dict) or 'content' not in f:
+                raise HTTPException(400, '没有收到图片（表单字段名应为 file）')
+            try:
+                import cv2
+                import numpy as np
+            except Exception:
+                raise HTTPException(500, '缺少 opencv，无法处理上传的图片')
+            buf = np.frombuffer(f['content'], dtype=np.uint8)
+            img = cv2.imdecode(buf, cv2.IMREAD_COLOR)
+            if img is None:
+                raise HTTPException(400, '无法解码上传的图片（请上传 jpg/png）')
+            try:
+                import face_recognition
+            except Exception:
+                raise HTTPException(
+                    501, '服务器未安装 face_recognition，无法从照片提取人脸特征。'
+                         '请改用 JSON 方式提交已算好的特征向量，'
+                         '或在服务器执行 pip install face_recognition')
+            locs = face_recognition.face_locations(img)
+            if not locs:
+                raise HTTPException(400, '图片里没有检测到人脸')
+            encs = face_recognition.face_encodings(img, locs)
+            if not encs:
+                raise HTTPException(400, '人脸特征提取失败')
+            try:
+                count = bank.add(who, [np.asarray(e).tolist() for e in encs])
+            except ValueError as e:
+                raise HTTPException(400, str(e))
+            RUNTIME.pipeline.face.reload_bank()
+            return {'ok': True, 'name': who, 'count': count,
+                    'faces_in_image': len(encs)}
+
+        payload = await read_payload(request)
+        who = str(payload.get('name') or '').strip()
+        if not who:
+            raise HTTPException(400, '缺少姓名（name）')
+        encs = payload.get('encodings')
+        kps = payload.get('keypoints')
+        if kps and not encs:
+            # 由 136 点关键点算几何描述子
+            from huicha.perception.face import _face_describer
+            out = []
+            for kp in kps:
+                arr = np.asarray(kp, dtype=np.float32)
+                if arr.ndim != 2 or arr.shape[0] < 136:
+                    raise HTTPException(400, 'keypoints 每项必须是 [136,3] 的数组')
+                out.append(_face_describer(arr[:136, :2]).tolist())
+            encs = out
+        if not encs:
+            raise HTTPException(
+                400, '没有可登记的特征。请提供 encodings（128 维）或 keypoints（[136,3]）')
+        try:
+            count = bank.add(who, encs)
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+        RUNTIME.pipeline.face.reload_bank()
+        return {'ok': True, 'name': who, 'count': count}
+
+    @app.delete('/api/roster/{who}')
+    async def roster_delete(who: str):
+        """删除一个身份（连同目录）"""
+        bank = FaceBank(cfg.get('face', 'facebank', 'data/labels/faces'))
+        if not bank.delete(who):
+            raise HTTPException(404, f'人脸库中没有「{who}」')
+        RUNTIME.pipeline.face.reload_bank()
+        return {'ok': True, 'deleted': who}
+
+    # ---------------------------------------------------------- 报告
+    @app.get('/api/report')
+    async def report():
+        """本次会话的综合报告（前端「导出报表」用）"""
+        snap = RUNTIME.get_latest() or {}
+        att = RUNTIME.att_sum / RUNTIME.att_n if RUNTIME.att_n else 0.0
+        cnt = RUNTIME.pipeline.beh_count
+        total = sum(cnt) or 1
+        return {
+            'session': {
+                'started_at': RUNTIME.started_at,
+                'elapsed_s': round(time.time() - RUNTIME.started_at, 1),
+                'frames': RUNTIME.frames,
+                'fps': RUNTIME.pipeline.snapshot()['fps'],
+                'source': RUNTIME.source,
+                'model': RUNTIME.model,
+                'precision': RUNTIME.precision,
+                'video': RUNTIME.video_path,
+                'error': RUNTIME.error,
+            },
+            'backend': RUNTIME.pipeline.snapshot(),
+            'attention': {
+                'avg': round(att, 4),
+                'min': round(RUNTIME.att_min, 4) if RUNTIME.att_n else 0.0,
+                'max': round(RUNTIME.att_max, 4) if RUNTIME.att_n else 0.0,
+                'level_hist': [{'level': LEVELS[i], 'count': RUNTIME.level_hist[i]}
+                               for i in range(len(LEVELS))],
+                'samples': RUNTIME.att_n,
+            },
+            'behaviors': [{'id': i, 'name': BEHAVIORS[i], 'count': cnt[i],
+                           'pct': round(cnt[i] / total * 100, 2)}
+                          for i in range(len(cnt))],
+            'attendance': RUNTIME.pipeline.attendance_rows(),
+            'events': snap.get('events', []),
+            'config': cfg.all_thresholds(),
+        }
+
+    @app.get('/api/report.csv')
+    async def report_csv():
+        """综合报告 CSV：一人一行"""
+        rows = RUNTIME.pipeline.attendance_rows()
+        header = ['目标ID', '姓名', '识别帧数', '平均专注度', '到课状态']
+        data = [[r['track_id'], r['name'], r['frames'],
+                 f"{r['attention_avg']:.4f}", '到课'] for r in rows]
+        return _csv_response(_csv_bytes(header, data), 'huicha_report.csv')
+
+    # ---------------------------------------------------------- 导出
+    @app.get('/api/export.csv')
+    async def export_csv():
+        """注意力分散事件 CSV（带 UTF-8 BOM，Excel 直开不乱码）"""
+        snap = RUNTIME.get_latest() or {}
+        header = ['时刻', '姓名', '目标ID', '事件类型', '证据值']
+        rows = [[e.get('t', ''), e.get('name', ''), e.get('track_id', ''),
+                 e.get('label', ''), e.get('value', '')]
+                for e in snap.get('events', [])]
+        return _csv_response(_csv_bytes(header, rows), 'huicha_events.csv')
+
+    # ---------------------------------------------------------- WebSocket
+    @app.websocket('/ws')
+    async def ws_endpoint(ws: WebSocket):
+        await ws.accept()
+        try:
+            while True:
+                payload = RUNTIME.get_latest()
+                if payload:
+                    await ws.send_text(json.dumps(payload, ensure_ascii=False))
+                else:
+                    await ws.send_text(json.dumps({
+                        'frame_id': 0, 'people': [], 'history': [],
+                        'behCount': [], 'events': [], 'fps': 0, 'present': 0
+                    }, ensure_ascii=False))
+                await asyncio.sleep(1.0 / 15.0)
+        except WebSocketDisconnect:
+            pass
+        except Exception:
+            pass
+
+    # ---------------------------------------------------------- 静态资源
+    if os.path.isdir(os.path.join(DIST_DIR, 'assets')):
+        app.mount('/assets', StaticFiles(directory=os.path.join(DIST_DIR, 'assets')),
+                  name='assets')
+
+    @app.get('/{full_path:path}')
+    async def spa_fallback(full_path: str):
+        """
+        单页应用兜底：静态文件存在就返回它，否则返回 index.html。
+
+        ★ 必须放在**所有** API 路由之后注册，
+          否则它会把 /api/... 全吃掉。
+        """
+        if full_path.startswith('api/') or full_path in ('api', 'ws'):
+            raise HTTPException(404, '接口不存在')
+        safe = os.path.normpath(full_path).lstrip('.\\')
+        target = os.path.join(DIST_DIR, safe)
+        if safe and os.path.isfile(target) and \
+                os.path.abspath(target).startswith(os.path.abspath(DIST_DIR)):
+            return FileResponse(target)
+        index = os.path.join(DIST_DIR, 'index.html')
+        if os.path.exists(index):
+            return FileResponse(index)
+        raise HTTPException(404, '前端尚未构建，请执行 npm run build')
+
+
+# ==================================================================
+def main() -> None:
+    ap = argparse.ArgumentParser(description='慧察演示服务')
+    ap.add_argument('--host', default='127.0.0.1')
+    ap.add_argument('--port', type=int, default=8000)
+    ap.add_argument('--autostart', action='store_true', help='启动后自动开始演示模式')
+    ap.add_argument('--source', default='mock',
+                    choices=['mock', 'upload', 'camera'],
+                    help='自动启动时的数据源')
+    a = ap.parse_args()
+
+    if not FASTAPI_OK:
+        print('缺少依赖，请先执行：pip install fastapi uvicorn')
+        return
+    if a.autostart:
+        RUNTIME.start(source=a.source)
+
+    import uvicorn
+    print(f'慧察演示服务启动中…  http://{a.host}:{a.port}')
+    print(f'  接口文档: http://{a.host}:{a.port}/docs')
+    uvicorn.run(app, host=a.host, port=a.port, log_level='info')
+
+
+if __name__ == '__main__':
+    main()

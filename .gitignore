@@ -1,0 +1,39 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# ---- 依赖与构建产物 ----
+node_modules/
+frontend/dist/
+demo/web/
+
+# ---- 模型权重与缓存（体积大，不入库）----
+backend/weights/
+*.pth
+*.onnx
+*.engine
+*.npz
+*.cache
+
+# ---- 运行期产物 ----
+backend/uploads/
+uploads/
+reports/
+backend/_srv.log
+backend/_srv.err
+*.log
+
+# ---- 数据（原始视频与标注体积大，按需另行归档）----
+data/raw_videos/
+data/frames/
+data/labels/faces/
+data/_selftest/
+
+# ---- 编辑器 ----
+.vscode/
+.idea/
+*.swp
+.DS_Store

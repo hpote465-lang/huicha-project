@@ -1,0 +1,119 @@
+{
+  "images": [
+    {
+      "id": 1,
+      "file_name": "vid_coco/frame_000001.jpg",
+      "width": 640,
+      "height": 480
+    },
+    {
+      "id": 2,
+      "file_name": "vid_coco/frame_000002.jpg",
+      "width": 640,
+      "height": 480
+    },
+    {
+      "id": 3,
+      "file_name": "vid_coco/frame_000003.jpg",
+      "width": 640,
+      "height": 480
+    }
+  ],
+  "annotations": [
+    {
+      "id": 1,
+      "image_id": 1,
+      "category_id": 1,
+      "bbox": [
+        100,
+        50,
+        200,
+        150
+      ],
+      "area": 30000,
+      "iscrowd": 0
+    },
+    {
+      "id": 2,
+      "image_id": 2,
+      "category_id": 2,
+      "bbox": [
+        0,
+        0,
+        10,
+        10
+      ],
+      "segmentation": [
+        [
+          10,
+          20,
+          110,
+          25,
+          105,
+          120,
+          12,
+          118
+        ]
+      ],
+      "area": 1,
+      "iscrowd": 0
+    },
+    {
+      "id": 3,
+      "image_id": 3,
+      "category_id": 13,
+      "bbox": [
+        200,
+        100,
+        100,
+        100
+      ],
+      "area": 1,
+      "iscrowd": 0
+    },
+    {
+      "id": 4,
+      "image_id": 3,
+      "category_id": 14,
+      "bbox": [
+        300,
+        150,
+        80,
+        90
+      ],
+      "area": 1,
+      "iscrowd": 0
+    },
+    {
+      "id": 5,
+      "image_id": 1,
+      "category_id": 99,
+      "bbox": [
+        10,
+        10,
+        20,
+        20
+      ],
+      "area": 1,
+      "iscrowd": 0
+    }
+  ],
+  "categories": [
+    {
+      "id": 1,
+      "name": "低头写字"
+    },
+    {
+      "id": 2,
+      "name": "伸懒腰"
+    },
+    {
+      "id": 13,
+      "name": "上课睡觉"
+    },
+    {
+      "id": 14,
+      "name": "严重低头"
+    }
+  ]
+}

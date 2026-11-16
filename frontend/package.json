@@ -1,0 +1,29 @@
+{
+  "name": "huicha-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "慧察 · 课堂专注度评估与行为智能感知平台 —— 前端",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint src --ext .js,.vue"
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "^2.3.1",
+    "axios": "^1.6.0",
+    "echarts": "^5.6.0",
+    "element-plus": "^2.5.0",
+    "vue": "^3.4.0",
+    "vue-echarts": "^6.6.0",
+    "vue-router": "^4.3.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.0.0",
+    "autoprefixer": "^10.4.16",
+    "postcss": "^8.4.32",
+    "tailwindcss": "^3.4.0",
+    "vite": "^5.0.0"
+  }
+}

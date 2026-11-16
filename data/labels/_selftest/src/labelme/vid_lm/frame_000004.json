@@ -1,0 +1,20 @@
+{
+  "imagePath": "frame_000004.jpg",
+  "imageHeight": 480,
+  "imageWidth": 640,
+  "shapes": [
+    {
+      "label": "抬手",
+      "points": [
+        [
+          320,
+          240
+        ],
+        [
+          50
+        ]
+      ],
+      "shape_type": "circle"
+    }
+  ]
+}

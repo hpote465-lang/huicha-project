@@ -1,0 +1,24 @@
+# ============================================================
+# 人脸识别与活体检测配置
+# ============================================================
+
+facebank: data/labels/faces     # 文件夹即身份：每个人一个目录，内含 encoding.json
+distance_gate: 0.45             # dlib 128 维欧氏距离小于此值判为同一人
+
+# 几何模式（无 face_recognition 时的兜底）专用门限。
+# ★ 几何描述子是「归一化 68 点地标」（136 维，等比归一化保留脸型结构），
+#   与 dlib 的 128 维嵌入完全不是一个尺度，必须单列。
+#   实测标定（仿真 10 人）：不同人最近 0.335，同一人跨帧最远 0.041，
+#   门限定在 0.15 → 两侧各留 2 倍以上余量。
+#   绝不能沿用 dlib 的 0.45 再乘系数（历史 bug：0.45*8=3.6，
+#   导致所有人匹配到第一个人，全班显示同一个名字）。
+geometry_distance_gate: 0.15
+
+# 活体检测（MiniFASNet / Silent-Face-Anti-Spoofing，或自训 ONNX 模型）
+liveness:
+  enabled: true
+  threshold: 0.5
+  # model 为空时自动找 silent_face_anti_spoofing 包内的
+  # resources/anti_spoofing_model.pth；也可以直接给一个 ONNX 活体模型路径
+  model: ''
+  attack_samples: 100           # 翻拍攻击样本数（用于统计拒绝率）

@@ -1,0 +1,29 @@
+{
+  "imagePath": "frame_000001.jpg",
+  "imageHeight": 480,
+  "imageWidth": 640,
+  "shapes": [
+    {
+      "label": "起立",
+      "points": [
+        [
+          50,
+          60
+        ],
+        [
+          250,
+          60
+        ],
+        [
+          250,
+          260
+        ],
+        [
+          50,
+          260
+        ]
+      ],
+      "shape_type": "polygon"
+    }
+  ]
+}

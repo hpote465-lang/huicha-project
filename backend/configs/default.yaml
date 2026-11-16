@@ -1,0 +1,48 @@
+# ============================================================
+# 运行时默认配置
+# ============================================================
+
+runtime:
+  backend: tensorrt        # pytorch | onnx | tensorrt
+  precision: fp16          # fp16 | int8 | fp32
+  device: cuda             # cuda | cpu
+  short_side: 1280         # 关键点推理输入短边（像素）
+  max_batch: 4
+  workspace_gib: 8
+
+# 各模块执行间隔（帧）。间隔越大越省算力但越不实时。
+interval:
+  keypoint: 1              # 关键点推理占总耗时 80% 以上，是首要优化对象
+  assessment: 2            # 姿态解算 + 专注度
+  identity: 5              # 人脸识别
+  liveness: 0              # 活体检测，0 = 不启用（最慢，绝不能进主链路）
+
+keypoint:
+  model: mock               # 见 configs/keypoint.yaml
+  weights: weights/rtmpose-m_136.pth
+  conf_threshold: 0.3
+  short_side: 640
+
+face:
+  model: weights/face_recognition
+  facebank: data/labels/faces
+  distance_gate: 0.45
+
+behavior:
+  weights: weights/behavior.npz
+  classes: 15
+
+dispersion:
+  gaze_gate: 38.2
+  attention_gate: 0.45
+  low_duration: 6
+
+seatmask:
+  enabled: false
+  map: configs/seatmap.png
+
+
+demo:
+  host: 127.0.0.1
+  port: 8000
+  push_hz: 15              # WebSocket 推送频率

@@ -1,0 +1,48 @@
+# ============================================================
+# 慧察后端依赖
+#
+# ★ 两条依赖线，要分开装：
+#   ① 演示服务（server.py / huicha.cli demo）
+#      fastapi + uvicorn + numpy + opencv + PyYAML
+#   ② 数据脚本与训练（scripts/*.py）
+#      numpy + opencv + PyYAML + scikit-learn + scipy + Pillow
+#   本机上①装在 D:\ETest5\Python38\python.exe，②装在 D:\yolo_env\Scripts\python.exe
+#   —— 因为 pip 走不通代理，两个环境的依赖集合合不到一起。
+#
+# ★ 版本不要钉死 numpy==1.26.x：
+#   本机实际是 numpy 2.4.6，且 common/geometry.py 已按 numpy 2 的行为处理
+#   （decomposeProjectionMatrix 的 euler 是 (3,1)，必须 ravel 后再取标量）。
+# ============================================================
+
+# ---- ① 演示服务 ----
+fastapi>=0.104
+uvicorn[standard]>=0.24
+# multipart 由 server.py 自己用标准库 cgi 解析，不依赖 python-multipart
+# （FastAPI 的 File()/Form() 在注册路由时就要它，缺了整个服务起不来）
+
+# ---- ② 共同依赖 ----
+numpy>=1.24
+opencv-python>=4.9
+PyYAML>=6.0
+
+# ---- ② 数据脚本 / 训练 / 评测 ----
+scipy>=1.11
+scikit-learn>=1.3
+Pillow>=10.0
+
+# ============================================================
+# 可选：真模型与边缘部署（按需装，装不上时后端自动降级并打印原因）
+# ============================================================
+# torch>=2.1                    # PyTorch 推理后端
+# mmengine>=0.10                # MMPose 1.x
+# mmcv>=2.1
+# mmdet>=3.3
+# mmpose>=1.3                   # RTMPose Halpe-136
+# onnxruntime-gpu>=1.17         # ONNX 推理后端
+# onnx>=1.15
+# tensorrt>=10.0                # TensorRT 推理后端（需配 CUDA）
+# pycuda                       # TensorRT 的显存管理
+# face-recognition>=1.3         # 人脸识别（人脸库登记时需要）
+# dlib>=19.24
+# silent-face-anti-spoofing     # 活体检测（MiniFASNet）
+# requests                      # 联调脚本上传视频用

@@ -1,0 +1,21 @@
+{
+  "imagePath": "frame_000002.jpg",
+  "imageHeight": 480,
+  "imageWidth": 640,
+  "shapes": [
+    {
+      "label": "右转头",
+      "points": [
+        [
+          100,
+          100
+        ],
+        [
+          300,
+          200
+        ]
+      ],
+      "shape_type": "rectangle"
+    }
+  ]
+}

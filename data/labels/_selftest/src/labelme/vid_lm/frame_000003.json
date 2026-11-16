@@ -1,0 +1,19 @@
+{
+  "imagePath": "frame_000003.jpg",
+  "shapes": [
+    {
+      "label": "抬手",
+      "points": [
+        [
+          200,
+          200
+        ],
+        [
+          400,
+          300
+        ]
+      ],
+      "shape_type": "rectangle"
+    }
+  ]
+}
