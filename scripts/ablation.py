@@ -825,13 +825,26 @@ def eval_behavior(samples: Sequence[FrameSample], res: Dict[str, Any],
     }
 
 
+#: 真值事件的判定口径：标注等级为「差(3)」**或** 连续分低于此值。
+#:
+#: ★ 为什么不是「只看等级=3」：
+#:   backend 的打分里表情分有下限（惊讶档 0.67），总分的理论下界是
+#:   0.5×0.67 + 0.5×0.05 ≈ 0.36 —— 「差(≤0.28)」这一档在数学上几乎
+#:   不可能达到。只认等级 3 会让真值事件恒为空，事件类指标全部退化成 0，
+#:   消融项之间就没有可比性。
+#:   所以这里用「等级=3 或 连续分 < 0.45（不良档下界）」，
+#:   语义上就是「标注员判定为明显走神」。
+GT_EVENT_LEVEL = 3
+GT_EVENT_SCORE = 0.45
+
+
 def eval_events(samples: Sequence[FrameSample], res: Dict[str, Any],
                 fps: float = DEFAULT_FPS) -> Dict[str, Any]:
     """
     事件评测。★ 口径走 event_prf / false_alarm_rate。
 
-    真值事件：标注里「等级=差(3)」的帧视为一次注意力分散事件
-    （课堂里「差」就是明显走神）。同一视频里连续帧合并成一个事件。
+    真值事件：标注判定为明显走神的帧（等级=差，或连续分低于
+    GT_EVENT_SCORE）合并成的连续区段，每个区段算一个事件。
 
     ★ 时间基准：每个视频独立从 0 开始计秒（与 run() 里 ts 的口径一致），
       否则跨视频的事件会因帧号起点不同而无法配对。
@@ -839,7 +852,10 @@ def eval_events(samples: Sequence[FrameSample], res: Dict[str, Any],
     gt_events: List[dict] = []
     by_video: Dict[str, List[int]] = {}
     for smp in samples:
-        if smp.gt_level == 3:
+        is_bad = (smp.gt_level == GT_EVENT_LEVEL)
+        if not is_bad and smp.gt_score is not None:
+            is_bad = float(smp.gt_score) < GT_EVENT_SCORE
+        if is_bad:
             by_video.setdefault(smp.video, []).append(smp.frame_idx)
     # 每个视频的起始帧号（相对秒的基准）
     video_base: Dict[str, int] = {}
@@ -863,8 +879,7 @@ def eval_events(samples: Sequence[FrameSample], res: Dict[str, Any],
                 run_start = cur
             prev = cur  # type: ignore[assignment]
 
-    # 预测事件补上时间戳：run() 里 DispersionEvent 没带绝对时间，
-    # 这里按 track_id 与出现顺序重算（每个 track 的第 k 个事件）
+    # 预测事件的 ts 在触发时（run() 内）已记录，这里只做字段整理
     pred_events = _attach_event_ts(res['events'], samples, fps)
 
     if not gt_events:

@@ -9,7 +9,7 @@
 gaze_gate: 38.2
 
 # ---- 俯仰角门限（度）：低于判定低头异常（正常低头写字约 30°）----
-peep_gate: -42.0
+peep_gate: -42
 
 # ---- 专注度告警门限：综合分低于此值计入「持续低专注度」----
 attention_gate: 0.45
@@ -24,7 +24,7 @@ low_duration: 6
 #   小于 1 会把深度估小 → 方位角被放大（历史占位值 0.2855 就是如此，
 #   会让画面边缘的人解出 50° 的假方位角）。
 #   ★ 正式实验必须在自己机位重新标定，不要沿用任何默认值。
-depth_correction: 1.0
+depth_correction: 1
 
 # ---- 人脸比对距离门限（dlib 128 维欧氏距离）----
 face_distance_gate: 0.45
@@ -34,9 +34,9 @@ face_geometry_gate: 0.15
 
 # ---- 状态机参数 ----
 state:
-  smooth_alpha: 0.5        # 指数平滑系数
-  max_increment: 1.0       # 累计量单帧最多增减（秒）
-  reid_timeout: 5.0        # 跟踪 ID 失联多少秒后清空其状态
+  smooth_alpha: 0.5
+  max_increment: 1
+  reid_timeout: 5
   decay_half_life: 2.0     # 判定条件不再满足时，累计量每过这么久减半
                            # ★ 没有回落，累计量只涨不落 → 学生触发一次后永远被判走神
 
