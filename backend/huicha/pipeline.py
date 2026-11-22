@@ -299,5 +299,7 @@ class Pipeline:
             'backend': self.backend.name,
             'behavior_ready': self.behavior.ready,
             'liveness_enabled': self.face.liveness_enabled,
+            'face_mode': self.face.mode,
+            'face_bank_error': self.face.bank_error,
             'events': len(self.events),
         }

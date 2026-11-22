@@ -94,6 +94,8 @@ class FaceIdentifier:
         self.names: List[str] = []
         self.encodings: List[np.ndarray] = []
         self.mode = 'disabled'
+        #: 人脸库不可用时的原因（正常为空串）
+        self.bank_error = ''
         self._roster = list(DEFAULT_ROSTER)
         self._roster_idx = 0
         #: track_id → 该 ID 绑定的身份下标（几何模式用）
@@ -108,6 +110,15 @@ class FaceIdentifier:
             self.encodings = []
 
     # ------------------------------------------------------------ 加载
+    @staticmethod
+    def _dlib_available() -> bool:
+        """本机能不能算 dlib 128 维嵌入（比对不需要，**编码**需要）"""
+        try:
+            import face_recognition  # noqa: F401
+            return True
+        except Exception:
+            return False
+
     def _load_bank(self) -> None:
         """
         从人脸库目录载入特征。
@@ -115,12 +126,27 @@ class FaceIdentifier:
         ★ 比对本身**不需要** face_recognition：
           dlib 的 face_distance 本质就是 128 维嵌入的欧氏距离，
           用 numpy 算结果完全一致。face_recognition 只在「从图片登记人脸」
-          时才需要（要现算嵌入），所以把依赖从「识别链路」里摘出去，
-          运行时不再因为缺 dlib 而整条链路降级。
+          和「从关键点算出同样尺度的嵌入」时才需要。
+
+        ★ 重要降级：人脸库里存的是 dlib 嵌入、但本机没装 face_recognition 时，
+          **不能硬撑** —— 那样 encode() 每次都返回 None，
+          结果是画面上所有人一律显示 unknown，而且界面上没有任何提示，
+          看起来就像「人脸库空了」。正确做法是降级到几何模式（演示名册），
+          并把原因记进 bank_error，由 /api/health 暴露出去。
         """
         bank = FaceBank(self.facebank)
         names, vecs, dim = bank.load()
         if not vecs:
+            return
+        if dim == DIM_DLIB and not self._dlib_available():
+            self.bank_error = (
+                f'人脸库是 {DIM_DLIB} 维 dlib 嵌入（{len(vecs)} 条），'
+                '但本机未安装 face_recognition，无法计算同尺度的嵌入来做比对。'
+                '已降级为几何模式（演示名册）。'
+                '要启用真实人脸识别，请在服务器执行 pip install face_recognition。')
+            self.mode = 'geometry'
+            self.names = []
+            self.encodings = []
             return
         self.names = names
         self.encodings = vecs
@@ -131,6 +157,7 @@ class FaceIdentifier:
         self.names = []
         self.encodings = []
         self._track_enc = {}
+        self.bank_error = ''
         self._load_bank()
         if self.mode == 'disabled':
             self.mode = 'geometry'
