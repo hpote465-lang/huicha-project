@@ -1,0 +1,146 @@
+{
+  "generated_at": "2026-11-16 21:49:40",
+  "dry_run": true,
+  "samples_dir": "D:\\huicha-project\\data\\_selftest\\calib_images",
+  "config_path": "D:\\huicha-project\\backend\\configs\\calib.yaml",
+  "method": "纯分位数法",
+  "backend_note": "本次标定用的是仿真关键点（MockKeypointBackend）",
+  "n_samples_found": 4,
+  "n_samples_used": 4,
+  "n_skipped": 0,
+  "n_labeled": 4,
+  "n_attentive": 4,
+  "n_distracted": 0,
+  "sample_sources": {
+    "keypoint_npy": 0,
+    "image": 4,
+    "groups": 1
+  },
+  "skipped_samples": [],
+  "quantiles": {
+    "all": {
+      "n": 4,
+      "gaze_yaw_abs": {
+        "q05": 53.5013,
+        "q10": 53.5844,
+        "q25": 53.8336,
+        "q50": 54.2583,
+        "q75": 54.6923,
+        "q90": 54.9582,
+        "q95": 55.0468
+      },
+      "pitch": {
+        "q05": -7.4687,
+        "q10": -7.4354,
+        "q25": -7.3352,
+        "q50": -7.163,
+        "q75": -6.9856,
+        "q90": -6.8761,
+        "q95": -6.8396
+      },
+      "attention": {
+        "q05": 0.8377,
+        "q10": 0.8378,
+        "q25": 0.8383,
+        "q50": 0.8392,
+        "q75": 0.8401,
+        "q90": 0.8406,
+        "q95": 0.8408
+      }
+    },
+    "attentive": {
+      "n": 4,
+      "gaze_yaw_abs": {
+        "q05": 53.5013,
+        "q10": 53.5844,
+        "q25": 53.8336,
+        "q50": 54.2583,
+        "q75": 54.6923,
+        "q90": 54.9582,
+        "q95": 55.0468
+      },
+      "pitch": {
+        "q05": -7.4687,
+        "q10": -7.4354,
+        "q25": -7.3352,
+        "q50": -7.163,
+        "q75": -6.9856,
+        "q90": -6.8761,
+        "q95": -6.8396
+      },
+      "attention": {
+        "q05": 0.8377,
+        "q10": 0.8378,
+        "q25": 0.8383,
+        "q50": 0.8392,
+        "q75": 0.8401,
+        "q90": 0.8406,
+        "q95": 0.8408
+      }
+    },
+    "distracted": {}
+  },
+  "thresholds": [
+    {
+      "name": "gaze_gate",
+      "old_value": 38.2,
+      "new_value": 54.96,
+      "changed": true,
+      "basis": "gaze_gate 取全部样本 |gaze_yaw| 的 90% 分位 54.96°（无标注，退回纯分位数法）"
+    },
+    {
+      "name": "peep_gate",
+      "old_value": -42.0,
+      "new_value": -7.47,
+      "changed": true,
+      "basis": "peep_gate 取全部样本 pitch 的 5% 分位（负向尾）-7.47°（无标注，退回纯分位数法）"
+    },
+    {
+      "name": "attention_gate",
+      "old_value": 0.45,
+      "new_value": 0.8378,
+      "changed": true,
+      "basis": "attention_gate 取全部样本 attention 的 10% 分位 0.8378（无标注，退回纯分位数法）"
+    },
+    {
+      "name": "face_geometry_gate",
+      "old_value": 0.15,
+      "new_value": 0.15,
+      "changed": false,
+      "basis": "face_geometry_gate 需要「同一身份的多帧样本」才能估计描述子距离，当前样本集不具备该条件，保持原值 0.15（未更新）"
+    },
+    {
+      "name": "depth_correction",
+      "old_value": 1.0,
+      "new_value": 1.0,
+      "changed": false,
+      "basis": "depth_correction 由「解算方位角 vs 几何精确方位角 atan(|x|/z) 的加权平均绝对误差」迭代收敛得到（误差最小处即为几何精确值 1.0）"
+    }
+  ],
+  "notes": [
+    "gaze_gate 取全部样本 |gaze_yaw| 的 90% 分位 54.96°（无标注，退回纯分位数法）",
+    "peep_gate 取全部样本 pitch 的 5% 分位（负向尾）-7.47°（无标注，退回纯分位数法）",
+    "attention_gate 取全部样本 attention 的 10% 分位 0.8378（无标注，退回纯分位数法）",
+    "face_geometry_gate 需要「同一身份的多帧样本」才能估计描述子距离，当前样本集不具备该条件，保持原值 0.15（未更新）",
+    "depth_correction 由「解算方位角 vs 几何精确方位角 atan(|x|/z) 的加权平均绝对误差」迭代收敛得到（误差最小处即为几何精确值 1.0）"
+  ],
+  "depth_correction_iterations": [
+    {
+      "iter": 1,
+      "depth_correction": 1.0,
+      "mean_azimuth_error_deg": 0.0,
+      "gaze_abs_median": 54.2583,
+      "gaze_abs_p90": 54.9582,
+      "n_used": 4,
+      "is_best": true
+    }
+  ],
+  "depth_correction_final": 1.0,
+  "environment": {
+    "width": 1280,
+    "height": 720,
+    "gaze_quantile": 0.9,
+    "attention_quantile": 0.9,
+    "max_iter": 5
+  }
+}

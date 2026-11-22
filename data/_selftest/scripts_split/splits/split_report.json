@@ -1,0 +1,351 @@
+{
+  "data_root": "D:\\huicha-project\\data\\_selftest\\scripts_split",
+  "by": "person",
+  "ratio_target": {
+    "train": 0.7,
+    "val": 0.1,
+    "test": 0.2
+  },
+  "person_source": "person map：D:\\huicha-project\\data\\_selftest\\scripts_split\\splits\\person_groups.json（命中 27/27 个样本，其余按视频/路径推断）",
+  "min_gap": 30,
+  "n_samples": 27,
+  "n_composite_groups": 3,
+  "splits": {
+    "train": {
+      "n_samples": 15,
+      "n_persons": 1,
+      "n_videos": 2,
+      "actual_ratio": 0.555556
+    },
+    "val": {
+      "n_samples": 6,
+      "n_persons": 1,
+      "n_videos": 1,
+      "actual_ratio": 0.222222
+    },
+    "test": {
+      "n_samples": 6,
+      "n_persons": 1,
+      "n_videos": 1,
+      "actual_ratio": 0.222222
+    }
+  },
+  "class_histogram": {
+    "正常坐姿": {
+      "train": 3,
+      "val": 0,
+      "test": 0,
+      "total": 3,
+      "global_ratio": 0.111111
+    },
+    "低头写字": {
+      "train": 1,
+      "val": 2,
+      "test": 1,
+      "total": 4,
+      "global_ratio": 0.148148
+    },
+    "伸懒腰": {
+      "train": 3,
+      "val": 1,
+      "test": 0,
+      "total": 4,
+      "global_ratio": 0.148148
+    },
+    "举右手低": {
+      "train": 1,
+      "val": 1,
+      "test": 0,
+      "total": 2,
+      "global_ratio": 0.074074
+    },
+    "举左手低": {
+      "train": 0,
+      "val": 0,
+      "test": 0,
+      "total": 0,
+      "global_ratio": 0.0
+    },
+    "举右手高": {
+      "train": 0,
+      "val": 0,
+      "test": 1,
+      "total": 1,
+      "global_ratio": 0.037037
+    },
+    "举左手高": {
+      "train": 3,
+      "val": 0,
+      "test": 1,
+      "total": 4,
+      "global_ratio": 0.148148
+    },
+    "起立": {
+      "train": 1,
+      "val": 0,
+      "test": 1,
+      "total": 2,
+      "global_ratio": 0.074074
+    },
+    "抬手": {
+      "train": 1,
+      "val": 0,
+      "test": 0,
+      "total": 1,
+      "global_ratio": 0.037037
+    },
+    "右转身": {
+      "train": 0,
+      "val": 0,
+      "test": 1,
+      "total": 1,
+      "global_ratio": 0.037037
+    },
+    "左转身": {
+      "train": 1,
+      "val": 1,
+      "test": 1,
+      "total": 3,
+      "global_ratio": 0.111111
+    },
+    "右转头": {
+      "train": 1,
+      "val": 0,
+      "test": 0,
+      "total": 1,
+      "global_ratio": 0.037037
+    },
+    "左转头": {
+      "train": 0,
+      "val": 0,
+      "test": 0,
+      "total": 0,
+      "global_ratio": 0.0
+    },
+    "上课睡觉": {
+      "train": 0,
+      "val": 1,
+      "test": 0,
+      "total": 1,
+      "global_ratio": 0.037037
+    },
+    "严重低头": {
+      "train": 0,
+      "val": 0,
+      "test": 0,
+      "total": 0,
+      "global_ratio": 0.0
+    }
+  },
+  "leak_check": {
+    "adjacent_frame_leaks_found": 23,
+    "adjacent_frame_leak_detail": [
+      {
+        "video": "vidA",
+        "a": "labels/behavior/vidA/frame_000001.txt",
+        "b": "labels/behavior/vidA/frame_000002.txt",
+        "gap": 1,
+        "person_a": "person_001",
+        "person_b": "person_001"
+      },
+      {
+        "video": "vidA",
+        "a": "labels/behavior/vidA/frame_000002.txt",
+        "b": "labels/behavior/vidA/frame_000003.txt",
+        "gap": 1,
+        "person_a": "person_001",
+        "person_b": "person_001"
+      },
+      {
+        "video": "vidA",
+        "a": "labels/behavior/vidA/frame_000003.txt",
+        "b": "labels/behavior/vidA/frame_000004.txt",
+        "gap": 1,
+        "person_a": "person_001",
+        "person_b": "person_001"
+      },
+      {
+        "video": "vidA",
+        "a": "labels/behavior/vidA/frame_000004.txt",
+        "b": "labels/behavior/vidA/frame_000005.txt",
+        "gap": 1,
+        "person_a": "person_001",
+        "person_b": "person_001"
+      },
+      {
+        "video": "vidA",
+        "a": "labels/behavior/vidA/frame_000005.txt",
+        "b": "labels/behavior/vidA/frame_000006.txt",
+        "gap": 1,
+        "person_a": "person_001",
+        "person_b": "person_001"
+      },
+      {
+        "video": "vidA",
+        "a": "labels/behavior/vidA/frame_000006.txt",
+        "b": "labels/behavior/vidA/frame_000007.txt",
+        "gap": 1,
+        "person_a": "person_001",
+        "person_b": "person_001"
+      },
+      {
+        "video": "vidA",
+        "a": "labels/behavior/vidA/frame_000007.txt",
+        "b": "labels/behavior/vidA/frame_000008.txt",
+        "gap": 1,
+        "person_a": "person_001",
+        "person_b": "person_001"
+      },
+      {
+        "video": "vidB",
+        "a": "labels/behavior/vidB/frame_000001.txt",
+        "b": "labels/behavior/vidB/frame_000002.txt",
+        "gap": 1,
+        "person_a": "person_001",
+        "person_b": "person_001"
+      },
+      {
+        "video": "vidB",
+        "a": "labels/behavior/vidB/frame_000002.txt",
+        "b": "labels/behavior/vidB/frame_000003.txt",
+        "gap": 1,
+        "person_a": "person_001",
+        "person_b": "person_001"
+      },
+      {
+        "video": "vidB",
+        "a": "labels/behavior/vidB/frame_000003.txt",
+        "b": "labels/behavior/vidB/frame_000004.txt",
+        "gap": 1,
+        "person_a": "person_001",
+        "person_b": "person_001"
+      },
+      {
+        "video": "vidB",
+        "a": "labels/behavior/vidB/frame_000004.txt",
+        "b": "labels/behavior/vidB/frame_000005.txt",
+        "gap": 1,
+        "person_a": "person_001",
+        "person_b": "person_001"
+      },
+      {
+        "video": "vidB",
+        "a": "labels/behavior/vidB/frame_000005.txt",
+        "b": "labels/behavior/vidB/frame_000006.txt",
+        "gap": 1,
+        "person_a": "person_001",
+        "person_b": "person_001"
+      },
+      {
+        "video": "vidB",
+        "a": "labels/behavior/vidB/frame_000006.txt",
+        "b": "labels/behavior/vidB/frame_000007.txt",
+        "gap": 1,
+        "person_a": "person_001",
+        "person_b": "person_001"
+      },
+      {
+        "video": "vidC",
+        "a": "labels/behavior/vidC/frame_000001.txt",
+        "b": "labels/behavior/vidC/frame_000002.txt",
+        "gap": 1,
+        "person_a": "person_002",
+        "person_b": "person_002"
+      },
+      {
+        "video": "vidC",
+        "a": "labels/behavior/vidC/frame_000002.txt",
+        "b": "labels/behavior/vidC/frame_000003.txt",
+        "gap": 1,
+        "person_a": "person_002",
+        "person_b": "person_002"
+      },
+      {
+        "video": "vidC",
+        "a": "labels/behavior/vidC/frame_000003.txt",
+        "b": "labels/behavior/vidC/frame_000004.txt",
+        "gap": 1,
+        "person_a": "person_002",
+        "person_b": "person_002"
+      },
+      {
+        "video": "vidC",
+        "a": "labels/behavior/vidC/frame_000004.txt",
+        "b": "labels/behavior/vidC/frame_000005.txt",
+        "gap": 1,
+        "person_a": "person_002",
+        "person_b": "person_002"
+      },
+      {
+        "video": "vidC",
+        "a": "labels/behavior/vidC/frame_000005.txt",
+        "b": "labels/behavior/vidC/frame_000006.txt",
+        "gap": 1,
+        "person_a": "person_002",
+        "person_b": "person_002"
+      },
+      {
+        "video": "vidD",
+        "a": "labels/behavior/vidD/frame_000001.txt",
+        "b": "labels/behavior/vidD/frame_000002.txt",
+        "gap": 1,
+        "person_a": "person_003",
+        "person_b": "person_003"
+      },
+      {
+        "video": "vidD",
+        "a": "labels/behavior/vidD/frame_000002.txt",
+        "b": "labels/behavior/vidD/frame_000003.txt",
+        "gap": 1,
+        "person_a": "person_003",
+        "person_b": "person_003"
+      },
+      {
+        "video": "vidD",
+        "a": "labels/behavior/vidD/frame_000003.txt",
+        "b": "labels/behavior/vidD/frame_000004.txt",
+        "gap": 1,
+        "person_a": "person_003",
+        "person_b": "person_003"
+      },
+      {
+        "video": "vidD",
+        "a": "labels/behavior/vidD/frame_000004.txt",
+        "b": "labels/behavior/vidD/frame_000005.txt",
+        "gap": 1,
+        "person_a": "person_003",
+        "person_b": "person_003"
+      },
+      {
+        "video": "vidD",
+        "a": "labels/behavior/vidD/frame_000005.txt",
+        "b": "labels/behavior/vidD/frame_000006.txt",
+        "gap": 1,
+        "person_a": "person_003",
+        "person_b": "person_003"
+      }
+    ],
+    "leaked_videos": [
+      "vidA",
+      "vidB",
+      "vidC",
+      "vidD"
+    ],
+    "person_sets_disjoint": true,
+    "videos_disjoint_across_splits": true,
+    "no_duplicate_samples": true,
+    "person_count_per_split": {
+      "train": 1,
+      "val": 1,
+      "test": 1
+    },
+    "video_count_per_split": {
+      "train": 2,
+      "val": 1,
+      "test": 1
+    }
+  },
+  "class_balance_changes": [],
+  "seed": 42,
+  "person_map_path": "D:\\huicha-project\\data\\_selftest\\scripts_split\\splits\\person_groups.json"
+}

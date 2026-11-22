@@ -1,0 +1,174 @@
+{
+  "generated_at": "2026-11-16 21:39:52",
+  "dry_run": false,
+  "samples_dir": "D:\\huicha-project\\data\\_selftest\\calib",
+  "config_path": "D:\\huicha-project\\data\\_selftest\\calib_test.yaml",
+  "method": "正负样本分位数法",
+  "backend_note": "本次标定用的是仿真关键点（MockKeypointBackend）",
+  "n_samples_found": 108,
+  "n_samples_used": 108,
+  "n_skipped": 0,
+  "n_labeled": 72,
+  "n_attentive": 36,
+  "n_distracted": 36,
+  "sample_sources": {
+    "keypoint_npy": 108,
+    "image": 0,
+    "groups": 2
+  },
+  "skipped_samples": [],
+  "quantiles": {
+    "all": {
+      "n": 108,
+      "gaze_yaw_abs": {
+        "q05": 9.802,
+        "q10": 11.1045,
+        "q25": 14.2835,
+        "q50": 45.3788,
+        "q75": 53.4076,
+        "q90": 57.0136,
+        "q95": 58.7985
+      },
+      "pitch": {
+        "q05": -32.2906,
+        "q10": -30.964,
+        "q25": -25.0898,
+        "q50": -9.1979,
+        "q75": -4.8473,
+        "q90": 3.1625,
+        "q95": 3.9141
+      },
+      "attention": {
+        "q05": 0.6882,
+        "q10": 0.6965,
+        "q25": 0.7332,
+        "q50": 0.819,
+        "q75": 0.8408,
+        "q90": 0.8607,
+        "q95": 0.8648
+      }
+    },
+    "attentive": {
+      "n": 36,
+      "gaze_yaw_abs": {
+        "q05": 9.3413,
+        "q10": 10.6972,
+        "q25": 14.9676,
+        "q50": 46.787,
+        "q75": 54.6923,
+        "q90": 58.0112,
+        "q95": 59.2171
+      },
+      "pitch": {
+        "q05": -26.1966,
+        "q10": -25.7945,
+        "q25": -24.7936,
+        "q50": -6.1514,
+        "q75": 2.0068,
+        "q90": 3.5946,
+        "q95": 4.0762
+      },
+      "attention": {
+        "q05": 0.7263,
+        "q10": 0.7288,
+        "q25": 0.735,
+        "q50": 0.8342,
+        "q75": 0.8553,
+        "q90": 0.863,
+        "q95": 0.8658
+      }
+    },
+    "distracted": {
+      "n": 36,
+      "gaze_yaw_abs": {
+        "q05": 11.2934,
+        "q10": 11.7655,
+        "q25": 13.5923,
+        "q50": 25.0458,
+        "q75": 50.5501,
+        "q90": 53.1322,
+        "q95": 54.1119
+      },
+      "pitch": {
+        "q05": -33.0123,
+        "q10": -32.6798,
+        "q25": -31.48,
+        "q50": -15.4172,
+        "q75": -9.4491,
+        "q90": -8.9726,
+        "q95": -8.733
+      },
+      "attention": {
+        "q05": 0.6837,
+        "q10": 0.6858,
+        "q25": 0.6932,
+        "q50": 0.7879,
+        "q75": 0.8178,
+        "q90": 0.8201,
+        "q95": 0.8213
+      }
+    }
+  },
+  "thresholds": [
+    {
+      "name": "gaze_gate",
+      "old_value": 38.2,
+      "new_value": 58.01,
+      "changed": true,
+      "basis": "[注意] 专注样本 90% 分位(58.01°) 与走神样本 10% 分位(11.77°) 未分离，说明本批样本两类重叠严重（无法据此划出可靠分界）；gaze_gate 保守取专注侧分位数 58.01°。"
+    },
+    {
+      "name": "peep_gate",
+      "old_value": -42.0,
+      "new_value": -15.42,
+      "changed": true,
+      "basis": "peep_gate 取走神样本 pitch 的 50% 分位 -15.42°（低头方向，36 个走神样本）"
+    },
+    {
+      "name": "attention_gate",
+      "old_value": 0.45,
+      "new_value": 0.7745,
+      "changed": true,
+      "basis": "attention_gate 取「走神样本 attention 的 90% 分位 0.8201」与「专注样本 10% 分位 0.7288」的中点 0.7745"
+    },
+    {
+      "name": "face_geometry_gate",
+      "old_value": 0.15,
+      "new_value": 0.15,
+      "changed": false,
+      "basis": "face_geometry_gate 需要「同一身份的多帧样本」才能估计描述子距离，当前样本集不具备该条件，保持原值 0.15（未更新）"
+    },
+    {
+      "name": "depth_correction",
+      "old_value": 1.0,
+      "new_value": 1.0,
+      "changed": false,
+      "basis": ""
+    }
+  ],
+  "notes": [
+    "[注意] 专注样本 90% 分位(58.01°) 与走神样本 10% 分位(11.77°) 未分离，说明本批样本两类重叠严重（无法据此划出可靠分界）；gaze_gate 保守取专注侧分位数 58.01°。",
+    "peep_gate 取走神样本 pitch 的 50% 分位 -15.42°（低头方向，36 个走神样本）",
+    "attention_gate 取「走神样本 attention 的 90% 分位 0.8201」与「专注样本 10% 分位 0.7288」的中点 0.7745",
+    "face_geometry_gate 需要「同一身份的多帧样本」才能估计描述子距离，当前样本集不具备该条件，保持原值 0.15（未更新）"
+  ],
+  "depth_correction_iterations": [
+    {
+      "iter": 1,
+      "depth_correction": 1.0,
+      "mean_azimuth_error_deg": 0.0,
+      "gaze_abs_median": 45.3788,
+      "gaze_abs_p90": 57.0136,
+      "n_used": 108,
+      "is_best": true
+    }
+  ],
+  "depth_correction_final": 1.0,
+  "environment": {
+    "width": 1280,
+    "height": 720,
+    "gaze_quantile": 0.9,
+    "attention_quantile": 0.9,
+    "max_iter": 5
+  }
+}

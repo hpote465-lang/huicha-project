@@ -62,8 +62,16 @@ D:\huicha-project\
 ├── frontend\                Vue 3 + Vite + Element Plus + ECharts + Tailwind
 ├── scripts\                 数据处理与实验脚本（8 个）
 ├── tools\                   自测与联调脚本
-└── data\                    原始视频 / 抽帧 / 标注 / 划分 / 人脸库
+├── data\                    原始视频 / 抽帧 / 标注 / 划分 / 人脸库
+│   └── _selftest\           无真实数据时的自测夹具（已入库，可直接复现全部验证）
+├── docs\                    ★ 项目文档（申报材料 / 规划文档），见 docs/README.md
+├── reports\                 实验报告产物（由脚本生成）
+└── archive\早期静态演示\     早期单文件静态 demo，已被 frontend/ 取代，仅作留档
 ```
+
+> **文档在哪**：`docs/申报材料/`（项目申请表、运行计划、利用率统计表、晚自习方案）
+> 与 `docs/规划文档/`（规划书、全周期执行手册）。
+> 文档与代码的逐条对应关系见 `docs/README.md`。
 
 ---
 

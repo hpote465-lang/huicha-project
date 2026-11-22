@@ -1,0 +1,5647 @@
+{
+  "generated_at": "2026-11-16 21:46:57",
+  "project_root": "D:\\huicha-project",
+  "inputs": {
+    "attention_labels": "D:\\huicha-project\\data\\_selftest\\ablation\\labels\\attention",
+    "keypoints": "D:\\huicha-project\\data\\_selftest\\ablation\\labels\\keypoints",
+    "behavior_labels": "D:\\huicha-project\\data\\_selftest\\ablation\\labels\\behavior"
+  },
+  "n_samples": 150,
+  "n_attention_labeled": 150,
+  "n_behavior_labeled": 150,
+  "fps": 15.0,
+  "metric_source": "backend/huicha/eval/metrics.py",
+  "items": [
+    {
+      "key": "fuzzy",
+      "name": "模糊算子择优",
+      "question": "四算子并行 + 按结果方差自动择优，比固定用单一算子好在哪？",
+      "results": [
+        {
+          "variant": {
+            "key": "基线：四算子并行按方差择优",
+            "name": "基线：四算子并行按方差择优",
+            "desc": "默认行为，不做任何改动",
+            "expect": "基准",
+            "params": {
+              "fuzzy_operators": "auto_by_variance(全部4个)",
+              "dual_mode": "both",
+              "normalize_bbox": true,
+              "smooth_alpha": "config(0.5)",
+              "use_perspective": true
+            }
+          },
+          "attention": {
+            "n": 150,
+            "pearson": 0.9557,
+            "spearman": 0.6922,
+            "kappa": 0.0349
+          },
+          "behavior": {
+            "n": 60,
+            "top1": 0.05,
+            "key_class_recall": 0.3333,
+            "per_class": {
+              "正常坐姿": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 15
+              },
+              "低头写字": {
+                "precision": 0.0526,
+                "recall": 1.0,
+                "f1": 0.1,
+                "support": 3
+              },
+              "伸懒腰": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举右手低": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举左手低": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举右手高": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 10
+              },
+              "举左手高": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "起立": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "抬手": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "右转身": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "左转身": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "右转头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 8
+              },
+              "左转头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 10
+              },
+              "上课睡觉": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 14
+              },
+              "严重低头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            },
+            "confusion": [
+              [
+                0,
+                15,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                8,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                8,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                9,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                14,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "event": {
+            "n_gt_events": 25,
+            "n_pred_events": 104,
+            "precision": 0.1442,
+            "recall": 0.6,
+            "f1": 0.2326,
+            "tp": 15,
+            "fp": 89,
+            "fn": 10,
+            "false_alarm_rate": 312.0,
+            "people": 2,
+            "duration_s": 10.0
+          },
+          "operator_counts": {
+            "min_max": 360
+          }
+        },
+        {
+          "variant": {
+            "key": "固定 min_max (M(Λ,V))",
+            "name": "固定 min_max (M(Λ,V))",
+            "desc": "FuzzyEvaluator 只允许 min_max 一个算子参与",
+            "expect": "变差：主因素突出型会把结果推向极端，边界样本易抖动",
+            "params": {
+              "fuzzy_operators": [
+                "min_max"
+              ],
+              "dual_mode": "both",
+              "normalize_bbox": true,
+              "smooth_alpha": "config(0.5)",
+              "use_perspective": true
+            }
+          },
+          "attention": {
+            "n": 150,
+            "pearson": 0.9557,
+            "spearman": 0.6922,
+            "kappa": 0.0349
+          },
+          "behavior": {
+            "n": 60,
+            "top1": 0.05,
+            "key_class_recall": 0.3333,
+            "per_class": {
+              "正常坐姿": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 15
+              },
+              "低头写字": {
+                "precision": 0.0526,
+                "recall": 1.0,
+                "f1": 0.1,
+                "support": 3
+              },
+              "伸懒腰": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举右手低": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举左手低": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举右手高": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 10
+              },
+              "举左手高": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "起立": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "抬手": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "右转身": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "左转身": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "右转头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 8
+              },
+              "左转头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 10
+              },
+              "上课睡觉": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 14
+              },
+              "严重低头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            },
+            "confusion": [
+              [
+                0,
+                15,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                8,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                8,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                9,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                14,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "event": {
+            "n_gt_events": 25,
+            "n_pred_events": 104,
+            "precision": 0.1442,
+            "recall": 0.6,
+            "f1": 0.2326,
+            "tp": 15,
+            "fp": 89,
+            "fn": 10,
+            "false_alarm_rate": 312.0,
+            "people": 2,
+            "duration_s": 10.0
+          },
+          "operator_counts": {
+            "min_max": 360
+          }
+        },
+        {
+          "variant": {
+            "key": "固定 min_add (M(Λ,+))",
+            "name": "固定 min_add (M(Λ,+))",
+            "desc": "FuzzyEvaluator 只允许 min_add 一个算子参与",
+            "expect": "变差：取小求和会低估高分，连续分整体偏低",
+            "params": {
+              "fuzzy_operators": [
+                "min_add"
+              ],
+              "dual_mode": "both",
+              "normalize_bbox": true,
+              "smooth_alpha": "config(0.5)",
+              "use_perspective": true
+            }
+          },
+          "attention": {
+            "n": 150,
+            "pearson": 0.9557,
+            "spearman": 0.6922,
+            "kappa": 0.0349
+          },
+          "behavior": {
+            "n": 60,
+            "top1": 0.05,
+            "key_class_recall": 0.3333,
+            "per_class": {
+              "正常坐姿": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 15
+              },
+              "低头写字": {
+                "precision": 0.0526,
+                "recall": 1.0,
+                "f1": 0.1,
+                "support": 3
+              },
+              "伸懒腰": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举右手低": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举左手低": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举右手高": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 10
+              },
+              "举左手高": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "起立": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "抬手": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "右转身": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "左转身": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "右转头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 8
+              },
+              "左转头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 10
+              },
+              "上课睡觉": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 14
+              },
+              "严重低头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            },
+            "confusion": [
+              [
+                0,
+                15,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                8,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                8,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                9,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                14,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "event": {
+            "n_gt_events": 25,
+            "n_pred_events": 104,
+            "precision": 0.1442,
+            "recall": 0.6,
+            "f1": 0.2326,
+            "tp": 15,
+            "fp": 89,
+            "fn": 10,
+            "false_alarm_rate": 312.0,
+            "people": 2,
+            "duration_s": 10.0
+          },
+          "operator_counts": {
+            "min_add": 360
+          }
+        },
+        {
+          "variant": {
+            "key": "固定 mul_max (M(*,V))",
+            "name": "固定 mul_max (M(*,V))",
+            "desc": "FuzzyEvaluator 只允许 mul_max 一个算子参与",
+            "expect": "变差：加权后取最大，权重敏感，等级区分度下降",
+            "params": {
+              "fuzzy_operators": [
+                "mul_max"
+              ],
+              "dual_mode": "both",
+              "normalize_bbox": true,
+              "smooth_alpha": "config(0.5)",
+              "use_perspective": true
+            }
+          },
+          "attention": {
+            "n": 150,
+            "pearson": 0.9557,
+            "spearman": 0.6922,
+            "kappa": 0.0349
+          },
+          "behavior": {
+            "n": 60,
+            "top1": 0.05,
+            "key_class_recall": 0.3333,
+            "per_class": {
+              "正常坐姿": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 15
+              },
+              "低头写字": {
+                "precision": 0.0526,
+                "recall": 1.0,
+                "f1": 0.1,
+                "support": 3
+              },
+              "伸懒腰": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举右手低": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举左手低": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举右手高": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 10
+              },
+              "举左手高": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "起立": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "抬手": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "右转身": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "左转身": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "右转头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 8
+              },
+              "左转头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 10
+              },
+              "上课睡觉": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 14
+              },
+              "严重低头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            },
+            "confusion": [
+              [
+                0,
+                15,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                8,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                8,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                9,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                14,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "event": {
+            "n_gt_events": 25,
+            "n_pred_events": 104,
+            "precision": 0.1442,
+            "recall": 0.6,
+            "f1": 0.2326,
+            "tp": 15,
+            "fp": 89,
+            "fn": 10,
+            "false_alarm_rate": 312.0,
+            "people": 2,
+            "duration_s": 10.0
+          },
+          "operator_counts": {
+            "mul_max": 360
+          }
+        },
+        {
+          "variant": {
+            "key": "固定 mul_add (M(*,+))",
+            "name": "固定 mul_add (M(*,+))",
+            "desc": "FuzzyEvaluator 只允许 mul_add 一个算子参与",
+            "expect": "变差：经典加权平均最平滑，但分不出明显差异的样本",
+            "params": {
+              "fuzzy_operators": [
+                "mul_add"
+              ],
+              "dual_mode": "both",
+              "normalize_bbox": true,
+              "smooth_alpha": "config(0.5)",
+              "use_perspective": true
+            }
+          },
+          "attention": {
+            "n": 150,
+            "pearson": 0.9557,
+            "spearman": 0.6922,
+            "kappa": 0.0349
+          },
+          "behavior": {
+            "n": 60,
+            "top1": 0.05,
+            "key_class_recall": 0.3333,
+            "per_class": {
+              "正常坐姿": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 15
+              },
+              "低头写字": {
+                "precision": 0.0526,
+                "recall": 1.0,
+                "f1": 0.1,
+                "support": 3
+              },
+              "伸懒腰": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举右手低": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举左手低": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举右手高": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 10
+              },
+              "举左手高": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "起立": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "抬手": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "右转身": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "左转身": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "右转头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 8
+              },
+              "左转头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 10
+              },
+              "上课睡觉": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 14
+              },
+              "严重低头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            },
+            "confusion": [
+              [
+                0,
+                15,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                8,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                8,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                9,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                14,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "event": {
+            "n_gt_events": 25,
+            "n_pred_events": 104,
+            "precision": 0.1442,
+            "recall": 0.6,
+            "f1": 0.2326,
+            "tp": 15,
+            "fp": 89,
+            "fn": 10,
+            "false_alarm_rate": 312.0,
+            "people": 2,
+            "duration_s": 10.0
+          },
+          "operator_counts": {
+            "mul_add": 360
+          }
+        }
+      ],
+      "conclusion": "本项用 150 个带标注样本（专注度）、60 个带行为标注样本、25 个真值事件。 实测各变体与基线**指标完全一致**（差异为 0）：「固定 min_max (M(Λ,V))」：κ +0.000、pearson +0.000、top1 +0.000、事件F1 +0.000、误报率 +0.000；「固定 min_add (M(Λ,+))」：κ +0.000、pearson +0.000、top1 +0.000、事件F1 +0.000、误报率 +0.000；「固定 mul_max (M(*,V))」：κ +0.000、pearson +0.000、top1 +0.000、事件F1 +0.000、误报率 +0.000；「固定 mul_add (M(*,+))」：κ +0.000、pearson +0.000、top1 +0.000、事件F1 +0.000、误报率 +0.000 ★ 根因：backend 的 FuzzyEvaluator 用 one-hot 权重向量（表情编号 → 单元素为 1），对 one-hot 权重，min_max/min_add 的 min(w_i,r_i) 与 mul_max/mul_add 的 w_i·r_i 都只保留权重对应的那一行，四个算子结果逐元素相同 → 归一化后方差也相同 → 「按方差择优」退化为任意选取。 逐表情核对（分数 / 方差）：表情0: 四算子完全相同；表情1: 四算子完全相同；表情2: 四算子完全相同；表情3: 四算子完全相同。 实际选中的算子计数：min_max=360。 结论：该设计在本实现下**不产生数值差异**。若要让它真正起作用，需要把表情判定的连续置信度（而非 one-hot）作为权重向量传入 FuzzyEvaluator。"
+    },
+    {
+      "key": "dual",
+      "name": "双路独立判定",
+      "question": "视线偏移 OR 持续低专注度 的双路判定，比只用一路强在哪？",
+      "results": [
+        {
+          "variant": {
+            "key": "基线：双路取或",
+            "name": "基线：双路取或",
+            "desc": "视线偏移 与 持续低专注度 任一命中即报事件",
+            "expect": "基准",
+            "params": {
+              "fuzzy_operators": "auto_by_variance(全部4个)",
+              "dual_mode": "both",
+              "normalize_bbox": true,
+              "smooth_alpha": "config(0.5)",
+              "use_perspective": true
+            }
+          },
+          "attention": {
+            "n": 150,
+            "pearson": 0.9557,
+            "spearman": 0.6922,
+            "kappa": 0.0349
+          },
+          "behavior": {
+            "n": 60,
+            "top1": 0.05,
+            "key_class_recall": 0.3333,
+            "per_class": {
+              "正常坐姿": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 15
+              },
+              "低头写字": {
+                "precision": 0.0526,
+                "recall": 1.0,
+                "f1": 0.1,
+                "support": 3
+              },
+              "伸懒腰": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举右手低": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举左手低": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举右手高": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 10
+              },
+              "举左手高": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "起立": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "抬手": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "右转身": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "左转身": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "右转头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 8
+              },
+              "左转头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 10
+              },
+              "上课睡觉": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 14
+              },
+              "严重低头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            },
+            "confusion": [
+              [
+                0,
+                15,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                8,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                8,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                9,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                14,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "event": {
+            "n_gt_events": 25,
+            "n_pred_events": 104,
+            "precision": 0.1442,
+            "recall": 0.6,
+            "f1": 0.2326,
+            "tp": 15,
+            "fp": 89,
+            "fn": 10,
+            "false_alarm_rate": 312.0,
+            "people": 2,
+            "duration_s": 10.0
+          },
+          "operator_counts": {
+            "min_max": 360
+          }
+        },
+        {
+          "variant": {
+            "key": "仅视线偏移",
+            "name": "仅视线偏移",
+            "desc": "关闭「持续低专注度」一路",
+            "expect": "变差：漏掉「头不动但人在走神」的情况",
+            "params": {
+              "fuzzy_operators": "auto_by_variance(全部4个)",
+              "dual_mode": "gaze",
+              "normalize_bbox": true,
+              "smooth_alpha": "config(0.5)",
+              "use_perspective": true
+            }
+          },
+          "attention": {
+            "n": 150,
+            "pearson": 0.9557,
+            "spearman": 0.6922,
+            "kappa": 0.0349
+          },
+          "behavior": {
+            "n": 60,
+            "top1": 0.05,
+            "key_class_recall": 0.3333,
+            "per_class": {
+              "正常坐姿": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 15
+              },
+              "低头写字": {
+                "precision": 0.0526,
+                "recall": 1.0,
+                "f1": 0.1,
+                "support": 3
+              },
+              "伸懒腰": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举右手低": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举左手低": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举右手高": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 10
+              },
+              "举左手高": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "起立": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "抬手": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "右转身": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "左转身": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "右转头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 8
+              },
+              "左转头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 10
+              },
+              "上课睡觉": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 14
+              },
+              "严重低头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            },
+            "confusion": [
+              [
+                0,
+                15,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                8,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                8,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                9,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                14,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "event": {
+            "n_gt_events": 25,
+            "n_pred_events": 104,
+            "precision": 0.1442,
+            "recall": 0.6,
+            "f1": 0.2326,
+            "tp": 15,
+            "fp": 89,
+            "fn": 10,
+            "false_alarm_rate": 312.0,
+            "people": 2,
+            "duration_s": 10.0
+          },
+          "operator_counts": {
+            "min_max": 360
+          }
+        },
+        {
+          "variant": {
+            "key": "仅持续低专注度",
+            "name": "仅持续低专注度",
+            "desc": "关闭「视线偏移」一路",
+            "expect": "变差：漏掉「抬头看窗外但综合分还够」的情况",
+            "params": {
+              "fuzzy_operators": "auto_by_variance(全部4个)",
+              "dual_mode": "low",
+              "normalize_bbox": true,
+              "smooth_alpha": "config(0.5)",
+              "use_perspective": true
+            }
+          },
+          "attention": {
+            "n": 150,
+            "pearson": 0.9557,
+            "spearman": 0.6922,
+            "kappa": 0.0349
+          },
+          "behavior": {
+            "n": 60,
+            "top1": 0.05,
+            "key_class_recall": 0.3333,
+            "per_class": {
+              "正常坐姿": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 15
+              },
+              "低头写字": {
+                "precision": 0.0526,
+                "recall": 1.0,
+                "f1": 0.1,
+                "support": 3
+              },
+              "伸懒腰": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举右手低": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举左手低": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举右手高": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 10
+              },
+              "举左手高": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "起立": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "抬手": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "右转身": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "左转身": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "右转头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 8
+              },
+              "左转头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 10
+              },
+              "上课睡觉": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 14
+              },
+              "严重低头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            },
+            "confusion": [
+              [
+                0,
+                15,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                8,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                8,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                9,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                14,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "event": {
+            "n_gt_events": 25,
+            "n_pred_events": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 25,
+            "false_alarm_rate": 0.0,
+            "people": 2,
+            "duration_s": 10.0
+          },
+          "operator_counts": {
+            "min_max": 360
+          }
+        }
+      ],
+      "conclusion": "本项用 150 个带标注样本（专注度）、60 个带行为标注样本、25 个真值事件。 实测到指标差异：「仅视线偏移」：κ +0.000、pearson +0.000、top1 +0.000、事件F1 +0.000、误报率 +0.000；「仅持续低专注度」：κ +0.000、pearson +0.000、top1 +0.000、事件F1 -0.233、误报率 -312.000"
+    },
+    {
+      "key": "bbox",
+      "name": "bbox 归一化",
+      "question": "行为特征按人自身外接框归一化，比直接用原始像素坐标好在哪？",
+      "results": [
+        {
+          "variant": {
+            "key": "基线：bbox 归一化",
+            "name": "基线：bbox 归一化",
+            "desc": "extract_features：28 点自身外接框 → [-1,1]",
+            "expect": "基准",
+            "params": {
+              "fuzzy_operators": "auto_by_variance(全部4个)",
+              "dual_mode": "both",
+              "normalize_bbox": true,
+              "smooth_alpha": "config(0.5)",
+              "use_perspective": true
+            }
+          },
+          "attention": {
+            "n": 150,
+            "pearson": 0.9557,
+            "spearman": 0.6922,
+            "kappa": 0.0349
+          },
+          "behavior": {
+            "n": 60,
+            "top1": 0.05,
+            "key_class_recall": 0.3333,
+            "per_class": {
+              "正常坐姿": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 15
+              },
+              "低头写字": {
+                "precision": 0.0526,
+                "recall": 1.0,
+                "f1": 0.1,
+                "support": 3
+              },
+              "伸懒腰": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举右手低": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举左手低": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举右手高": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 10
+              },
+              "举左手高": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "起立": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "抬手": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "右转身": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "左转身": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "右转头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 8
+              },
+              "左转头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 10
+              },
+              "上课睡觉": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 14
+              },
+              "严重低头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            },
+            "confusion": [
+              [
+                0,
+                15,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                8,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                8,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                9,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                14,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "event": {
+            "n_gt_events": 25,
+            "n_pred_events": 104,
+            "precision": 0.1442,
+            "recall": 0.6,
+            "f1": 0.2326,
+            "tp": 15,
+            "fp": 89,
+            "fn": 10,
+            "false_alarm_rate": 312.0,
+            "people": 2,
+            "duration_s": 10.0
+          },
+          "operator_counts": {
+            "min_max": 360
+          }
+        },
+        {
+          "variant": {
+            "key": "不归一化（原始像素）",
+            "name": "不归一化（原始像素）",
+            "desc": "直接用原始像素坐标做特征",
+            "expect": "变差：前排后排投影尺度差数倍，分类器过拟合近景",
+            "params": {
+              "fuzzy_operators": "auto_by_variance(全部4个)",
+              "dual_mode": "both",
+              "normalize_bbox": false,
+              "smooth_alpha": "config(0.5)",
+              "use_perspective": true
+            }
+          },
+          "attention": {
+            "n": 150,
+            "pearson": 0.9557,
+            "spearman": 0.6922,
+            "kappa": 0.0349
+          },
+          "behavior": {
+            "n": 60,
+            "top1": 0.05,
+            "key_class_recall": 0.3333,
+            "per_class": {
+              "正常坐姿": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 15
+              },
+              "低头写字": {
+                "precision": 0.05,
+                "recall": 1.0,
+                "f1": 0.0952,
+                "support": 3
+              },
+              "伸懒腰": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举右手低": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举左手低": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举右手高": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 10
+              },
+              "举左手高": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "起立": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "抬手": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "右转身": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "左转身": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "右转头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 8
+              },
+              "左转头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 10
+              },
+              "上课睡觉": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 14
+              },
+              "严重低头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            },
+            "confusion": [
+              [
+                0,
+                15,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                10,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                8,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                10,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                14,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "event": {
+            "n_gt_events": 25,
+            "n_pred_events": 104,
+            "precision": 0.1442,
+            "recall": 0.6,
+            "f1": 0.2326,
+            "tp": 15,
+            "fp": 89,
+            "fn": 10,
+            "false_alarm_rate": 312.0,
+            "people": 2,
+            "duration_s": 10.0
+          },
+          "operator_counts": {
+            "min_max": 360
+          }
+        }
+      ],
+      "conclusion": "本项用 150 个带标注样本（专注度）、60 个带行为标注样本、25 个真值事件。 实测各变体与基线**指标完全一致**（差异为 0）：「不归一化（原始像素）」：κ +0.000、pearson +0.000、top1 +0.000、事件F1 +0.000、误报率 +0.000"
+    },
+    {
+      "key": "smooth",
+      "name": "状态机指数平滑",
+      "question": "状态机用指数平滑累计「持续低专注度秒数」，比直接用瞬时值稳在哪？",
+      "results": [
+        {
+          "variant": {
+            "key": "基线：指数平滑",
+            "name": "基线：指数平滑",
+            "desc": "StateHub.smooth_alpha 取配置值（默认 0.5）",
+            "expect": "基准",
+            "params": {
+              "fuzzy_operators": "auto_by_variance(全部4个)",
+              "dual_mode": "both",
+              "normalize_bbox": true,
+              "smooth_alpha": "config(0.5)",
+              "use_perspective": true
+            }
+          },
+          "attention": {
+            "n": 150,
+            "pearson": 0.9557,
+            "spearman": 0.6922,
+            "kappa": 0.0349
+          },
+          "behavior": {
+            "n": 60,
+            "top1": 0.05,
+            "key_class_recall": 0.3333,
+            "per_class": {
+              "正常坐姿": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 15
+              },
+              "低头写字": {
+                "precision": 0.0526,
+                "recall": 1.0,
+                "f1": 0.1,
+                "support": 3
+              },
+              "伸懒腰": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举右手低": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举左手低": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举右手高": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 10
+              },
+              "举左手高": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "起立": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "抬手": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "右转身": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "左转身": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "右转头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 8
+              },
+              "左转头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 10
+              },
+              "上课睡觉": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 14
+              },
+              "严重低头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            },
+            "confusion": [
+              [
+                0,
+                15,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                8,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                8,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                9,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                14,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "event": {
+            "n_gt_events": 25,
+            "n_pred_events": 104,
+            "precision": 0.1442,
+            "recall": 0.6,
+            "f1": 0.2326,
+            "tp": 15,
+            "fp": 89,
+            "fn": 10,
+            "false_alarm_rate": 312.0,
+            "people": 2,
+            "duration_s": 10.0
+          },
+          "operator_counts": {
+            "min_max": 360
+          }
+        },
+        {
+          "variant": {
+            "key": "不平滑 (alpha=1)",
+            "name": "不平滑 (alpha=1)",
+            "desc": "smooth_alpha=1，等于直接采用瞬时值",
+            "expect": "变差：单帧误检即触发误报",
+            "params": {
+              "fuzzy_operators": "auto_by_variance(全部4个)",
+              "dual_mode": "both",
+              "normalize_bbox": true,
+              "smooth_alpha": 1.0,
+              "use_perspective": true
+            }
+          },
+          "attention": {
+            "n": 150,
+            "pearson": 0.9557,
+            "spearman": 0.6922,
+            "kappa": 0.0349
+          },
+          "behavior": {
+            "n": 60,
+            "top1": 0.05,
+            "key_class_recall": 0.3333,
+            "per_class": {
+              "正常坐姿": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 15
+              },
+              "低头写字": {
+                "precision": 0.0526,
+                "recall": 1.0,
+                "f1": 0.1,
+                "support": 3
+              },
+              "伸懒腰": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举右手低": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举左手低": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举右手高": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 10
+              },
+              "举左手高": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "起立": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "抬手": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "右转身": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "左转身": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "右转头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 8
+              },
+              "左转头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 10
+              },
+              "上课睡觉": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 14
+              },
+              "严重低头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            },
+            "confusion": [
+              [
+                0,
+                15,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                8,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                8,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                9,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                14,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "event": {
+            "n_gt_events": 25,
+            "n_pred_events": 164,
+            "precision": 0.0915,
+            "recall": 0.6,
+            "f1": 0.1587,
+            "tp": 15,
+            "fp": 149,
+            "fn": 10,
+            "false_alarm_rate": 492.0,
+            "people": 2,
+            "duration_s": 10.0
+          },
+          "operator_counts": {
+            "min_max": 360
+          }
+        }
+      ],
+      "conclusion": "本项用 150 个带标注样本（专注度）、60 个带行为标注样本、25 个真值事件。 实测到指标差异：「不平滑 (alpha=1)」：κ +0.000、pearson +0.000、top1 +0.000、事件F1 -0.074、误报率 +180.000"
+    },
+    {
+      "key": "perspective",
+      "name": "透视修正",
+      "question": "视线角用 gaze_yaw（头相对身体 + 人相对镜头方位角合成），比直接用 PnP 的 yaw 好在哪？",
+      "results": [
+        {
+          "variant": {
+            "key": "基线：透视修正 gaze_yaw",
+            "name": "基线：透视修正 gaze_yaw",
+            "desc": "solve_head_pose 返回的 gaze_yaw",
+            "expect": "基准",
+            "params": {
+              "fuzzy_operators": "auto_by_variance(全部4个)",
+              "dual_mode": "both",
+              "normalize_bbox": true,
+              "smooth_alpha": "config(0.5)",
+              "use_perspective": true
+            }
+          },
+          "attention": {
+            "n": 150,
+            "pearson": 0.9557,
+            "spearman": 0.6922,
+            "kappa": 0.0349
+          },
+          "behavior": {
+            "n": 60,
+            "top1": 0.05,
+            "key_class_recall": 0.3333,
+            "per_class": {
+              "正常坐姿": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 15
+              },
+              "低头写字": {
+                "precision": 0.0526,
+                "recall": 1.0,
+                "f1": 0.1,
+                "support": 3
+              },
+              "伸懒腰": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举右手低": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举左手低": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举右手高": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 10
+              },
+              "举左手高": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "起立": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "抬手": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "右转身": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "左转身": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "右转头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 8
+              },
+              "左转头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 10
+              },
+              "上课睡觉": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 14
+              },
+              "严重低头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            },
+            "confusion": [
+              [
+                0,
+                15,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                8,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                8,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                9,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                14,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "event": {
+            "n_gt_events": 25,
+            "n_pred_events": 104,
+            "precision": 0.1442,
+            "recall": 0.6,
+            "f1": 0.2326,
+            "tp": 15,
+            "fp": 89,
+            "fn": 10,
+            "false_alarm_rate": 312.0,
+            "people": 2,
+            "duration_s": 10.0
+          },
+          "operator_counts": {
+            "min_max": 360
+          }
+        },
+        {
+          "variant": {
+            "key": "不修正（直接用 PnP yaw）",
+            "name": "不修正（直接用 PnP yaw）",
+            "desc": "用 solve_head_pose 返回的 yaw 原始欧拉角",
+            "expect": "变差：人体侧转时头相对镜头的偏角被算重，误报/漏报",
+            "params": {
+              "fuzzy_operators": "auto_by_variance(全部4个)",
+              "dual_mode": "both",
+              "normalize_bbox": true,
+              "smooth_alpha": "config(0.5)",
+              "use_perspective": false
+            }
+          },
+          "attention": {
+            "n": 150,
+            "pearson": 0.9557,
+            "spearman": 0.6922,
+            "kappa": 0.0349
+          },
+          "behavior": {
+            "n": 60,
+            "top1": 0.05,
+            "key_class_recall": 0.3333,
+            "per_class": {
+              "正常坐姿": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 15
+              },
+              "低头写字": {
+                "precision": 0.0526,
+                "recall": 1.0,
+                "f1": 0.1,
+                "support": 3
+              },
+              "伸懒腰": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举右手低": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举左手低": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "举右手高": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 10
+              },
+              "举左手高": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "起立": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "抬手": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "右转身": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "左转身": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "右转头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 8
+              },
+              "左转头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 10
+              },
+              "上课睡觉": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 14
+              },
+              "严重低头": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            },
+            "confusion": [
+              [
+                0,
+                15,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                3,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                8,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                8,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                9,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                14,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "event": {
+            "n_gt_events": 25,
+            "n_pred_events": 105,
+            "precision": 0.2286,
+            "recall": 0.96,
+            "f1": 0.3692,
+            "tp": 24,
+            "fp": 81,
+            "fn": 1,
+            "false_alarm_rate": 315.0,
+            "people": 2,
+            "duration_s": 10.0
+          },
+          "operator_counts": {
+            "min_max": 360
+          }
+        }
+      ],
+      "conclusion": "本项用 150 个带标注样本（专注度）、60 个带行为标注样本、25 个真值事件。 实测到指标差异：「不修正（直接用 PnP yaw）」：κ +0.000、pearson +0.000、top1 +0.000、事件F1 +0.137、误报率 +3.000"
+    }
+  ],
+  "skipped": [],
+  "variant_params": {
+    "基线：四算子并行按方差择优": {
+      "fuzzy_operators": "auto_by_variance(全部4个)",
+      "dual_mode": "both",
+      "normalize_bbox": true,
+      "smooth_alpha": "config(0.5)",
+      "use_perspective": true
+    },
+    "固定 min_max (M(Λ,V))": {
+      "fuzzy_operators": [
+        "min_max"
+      ],
+      "dual_mode": "both",
+      "normalize_bbox": true,
+      "smooth_alpha": "config(0.5)",
+      "use_perspective": true
+    },
+    "固定 min_add (M(Λ,+))": {
+      "fuzzy_operators": [
+        "min_add"
+      ],
+      "dual_mode": "both",
+      "normalize_bbox": true,
+      "smooth_alpha": "config(0.5)",
+      "use_perspective": true
+    },
+    "固定 mul_max (M(*,V))": {
+      "fuzzy_operators": [
+        "mul_max"
+      ],
+      "dual_mode": "both",
+      "normalize_bbox": true,
+      "smooth_alpha": "config(0.5)",
+      "use_perspective": true
+    },
+    "固定 mul_add (M(*,+))": {
+      "fuzzy_operators": [
+        "mul_add"
+      ],
+      "dual_mode": "both",
+      "normalize_bbox": true,
+      "smooth_alpha": "config(0.5)",
+      "use_perspective": true
+    },
+    "基线：双路取或": {
+      "fuzzy_operators": "auto_by_variance(全部4个)",
+      "dual_mode": "both",
+      "normalize_bbox": true,
+      "smooth_alpha": "config(0.5)",
+      "use_perspective": true
+    },
+    "仅视线偏移": {
+      "fuzzy_operators": "auto_by_variance(全部4个)",
+      "dual_mode": "gaze",
+      "normalize_bbox": true,
+      "smooth_alpha": "config(0.5)",
+      "use_perspective": true
+    },
+    "仅持续低专注度": {
+      "fuzzy_operators": "auto_by_variance(全部4个)",
+      "dual_mode": "low",
+      "normalize_bbox": true,
+      "smooth_alpha": "config(0.5)",
+      "use_perspective": true
+    },
+    "基线：bbox 归一化": {
+      "fuzzy_operators": "auto_by_variance(全部4个)",
+      "dual_mode": "both",
+      "normalize_bbox": true,
+      "smooth_alpha": "config(0.5)",
+      "use_perspective": true
+    },
+    "不归一化（原始像素）": {
+      "fuzzy_operators": "auto_by_variance(全部4个)",
+      "dual_mode": "both",
+      "normalize_bbox": false,
+      "smooth_alpha": "config(0.5)",
+      "use_perspective": true
+    },
+    "基线：指数平滑": {
+      "fuzzy_operators": "auto_by_variance(全部4个)",
+      "dual_mode": "both",
+      "normalize_bbox": true,
+      "smooth_alpha": "config(0.5)",
+      "use_perspective": true
+    },
+    "不平滑 (alpha=1)": {
+      "fuzzy_operators": "auto_by_variance(全部4个)",
+      "dual_mode": "both",
+      "normalize_bbox": true,
+      "smooth_alpha": 1.0,
+      "use_perspective": true
+    },
+    "基线：透视修正 gaze_yaw": {
+      "fuzzy_operators": "auto_by_variance(全部4个)",
+      "dual_mode": "both",
+      "normalize_bbox": true,
+      "smooth_alpha": "config(0.5)",
+      "use_perspective": true
+    },
+    "不修正（直接用 PnP yaw）": {
+      "fuzzy_operators": "auto_by_variance(全部4个)",
+      "dual_mode": "both",
+      "normalize_bbox": true,
+      "smooth_alpha": "config(0.5)",
+      "use_perspective": false
+    }
+  }
+}

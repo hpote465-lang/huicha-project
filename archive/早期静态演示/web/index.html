@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>慧察 · 课堂行为智能感知平台</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="shell">
+
+  <!-- ===================== 顶栏 ===================== -->
+  <header class="topbar">
+    <div class="brand">
+      <h1>慧察</h1>
+      <span class="tag">课堂专注度评估与行为智能感知平台</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="pills">
+      <span class="pill"><span class="dot" id="runDot"></span><span id="runState">待机</span></span>
+      <span class="pill">模型 <b id="modelName">—</b></span>
+      <span class="pill">分辨率 <b id="resText">—</b></span>
+      <span class="pill">帧率 <b class="num" id="fpsText">—</b> FPS</span>
+      <span class="pill">在场 <b class="num" id="presentText">—</b> 人</span>
+    </div>
+  </header>
+
+  <!-- ===================== 控制条 ===================== -->
+  <section class="panel">
+    <div class="panel-body" style="padding:14px 18px">
+      <div class="controls">
+        <select id="sourceSel">
+          <option value="mock">演示模式（内置模拟数据）</option>
+          <option value="upload">上传课堂视频</option>
+          <option value="camera">调用本机摄像头</option>
+        </select>
+        <select id="modelSel">
+          <option value="rtmpose-m">RTMPose-M · Halpe-136</option>
+          <option value="rtmpose-l">RTMPose-L · Halpe-136</option>
+          <option value="int8">RTMPose-M · INT8（边缘）</option>
+        </select>
+        <select id="precisionSel">
+          <option value="fp16">FP16</option>
+          <option value="int8">INT8</option>
+        </select>
+        <button class="btn primary" id="runBtn">▶ 开始分析</button>
+        <button class="btn" id="pauseBtn" disabled>⏸ 暂停</button>
+        <button class="btn" id="exportBtn">⭳ 导出报表</button>
+        <span style="flex:1"></span>
+        <span class="chip" id="backendChip">ONNX Runtime · TensorRT</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 主区 ===================== -->
+  <div class="grid-main">
+
+    <!-- 左列 -->
+    <div class="stack">
+      <!-- 画面 -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>实时画面</h2>
+          <span class="chip" id="sceneChip">普通授课</span>
+          <span class="hint">关键点 136 点 · 行为标签叠加</span>
+        </div>
+        <div class="panel-body">
+          <div class="viewport" id="viewport">
+            <span class="corner tl"></span><span class="corner tr"></span>
+            <span class="corner bl"></span><span class="corner br"></span>
+            <div class="rec"><span class="dot"></span>REC</div>
+            <div class="stamp" id="stamp">2026-10-27  14:32:08</div>
+            <svg id="sceneSvg" viewBox="0 0 960 540" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- 专注度曲线 -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>专注度时序曲线</h2>
+          <span class="hint" id="curveHint">近 120 帧 · 全班平均</span>
+        </div>
+        <div class="panel-body">
+          <div class="chart" id="chartWrap"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 右列 -->
+    <div class="stack">
+      <!-- 专注度仪表 -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>专注度评估</h2>
+          <span class="hint">几何量 + 模糊综合评价</span>
+        </div>
+        <div class="panel-body">
+          <div class="gauge-wrap">
+            <div class="gauge">
+              <svg viewBox="0 0 120 120">
+                <defs>
+                  <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#38bdf8" />
+                    <stop offset="100%" stop-color="#a78bfa" />
+                  </linearGradient>
+                </defs>
+                <circle class="track" cx="60" cy="60" r="52" fill="none" stroke-width="9" />
+                <circle class="val" id="gaugeVal" cx="60" cy="60" r="52" fill="none"
+                        stroke="url(#gaugeGrad)" stroke-width="9"
+                        stroke-dasharray="326.7" stroke-dashoffset="326.7" />
+              </svg>
+              <div class="center">
+                <div class="big num" id="gaugeNum">0.00</div>
+                <div class="lv" id="gaugeLv">—</div>
+              </div>
+            </div>
+            <div class="gauge-meta">
+              <div class="meta-row"><span class="k">专注度等级</span><span class="v" id="lvText">—</span></div>
+              <div class="meta-row"><span class="k">主导表情</span><span class="v" id="exprText">—</span></div>
+              <div class="meta-row"><span class="k">头部俯仰</span><span class="v num" id="pitchText">—</span></div>
+              <div class="meta-row"><span class="k">模糊算子</span><span class="v" id="opText">—</span></div>
+              <div class="meta-row"><span class="k">评分数（0–100）</span><span class="v num" id="scoreText">—</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 行为分布 -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>课堂行为分布</h2>
+          <span class="hint">15 类 · 累计统计</span>
+        </div>
+        <div class="panel-body">
+          <div class="bars" id="barsWrap"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===================== 事件表 ===================== -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>注意力分散事件</h2>
+      <span class="chip" id="evCount">0 条</span>
+      <span class="hint">视线偏移 / 持续低专注度 · 双路独立判定</span>
+    </div>
+    <div class="ev-list" id="evList"></div>
+  </section>
+
+  <!-- ===================== 点名 ===================== -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>课堂点名</h2>
+      <span class="chip" id="attCount">—</span>
+      <span class="hint">人脸识别 128 维特征 · 距离阈值 0.45 · 活体检测已启用</span>
+    </div>
+    <div class="panel-body">
+      <div class="roster" id="rosterWrap"></div>
+    </div>
+  </section>
+
+  <!-- ===================== 页脚 ===================== -->
+  <footer style="text-align:center;color:var(--text-2);font-size:12px;padding-top:6px">
+    慧察 · 项目总方案 v1.0 ｜ 数据与模型仅在本机处理，不上传任何服务器
+  </footer>
+</div>
+
+<script src="mock.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
