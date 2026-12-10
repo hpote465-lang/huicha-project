@@ -11,6 +11,7 @@
 |---|---|
 | 行为识别能力 | **仅 3 类已训练**：低头写字（ID 1）、起立（ID 7）、抬手（ID 8）。其余 12 类无训练样本，**不得宣称支持完整 15 类** |
 | “准确率 97.09%” | 仅 ClaBehavior 训练/测试划分内的 Top-1，**不是**真实课堂视频准确率（视频无逐人行为真值） |
+| 「严重低头」数据 | SCB-Dataset 已备好 4097 个真实姿态样本，但**已验证不可直接并入**（域偏移 0.92，原三类召回从 97% 掉到 88%）。详见 `docs/真实课堂数据集.md` 第十节 |
 | 专注度 | 未标定几何输出（接口显式返回 `attention_calibrated=false`），**不能用于考核、处分等决策** |
 | 实时性 | 当前实测为**每 10 帧采样**、处理速度 4.65 帧/s（约 1.5 倍实时回放），不是 30fps 全帧实时 |
 | 匿名 | 全链路无姓名、无人脸识别；人员仅以 `ID-01` 等本段视频内临时轨迹表示 |
@@ -204,6 +205,29 @@ D:\yolo_env\Scripts\python.exe -m huicha.cli --help
 | `config --show` / `--set key=value` | 查看/修改阈值 |
 | `doctor` | 环境自检 |
 
+行为模型重训（**必须先过体检**）：
+
+```powershell
+# ① 合并多来源数据
+D:\ETest5\Python38\python.exe scripts\build_merged_trainset.py `
+  --clabehavior data\clabehavior-ready --scb5 data\scb5-ready `
+  --scb5-raw data\scb5\SCB_BowTurnHead_20250509\SCB5-Turn-Bow-Head-2024-9-17 `
+  --out data\behavior-merged
+
+# ② 体检（源可区分度 > 0.85 时禁止训练）
+D:\yolo_env\Scripts\python.exe scripts\diagnose_domain_shift.py `
+  --merged-root data\behavior-merged --out reports\domain_shift_check.json
+
+# ③ 训练（类不平衡时加 --balance resample）
+D:\yolo_env\Scripts\python.exe scripts\train_behavior.py `
+  --splits data\behavior-merged\splits --labels data\behavior-merged\labels\behavior `
+  --keypoints data\behavior-merged\labels\keypoints --frames data\behavior-merged\frames `
+  --balance resample --out backend\weights\behavior.npz
+```
+
+> ★ 验收只看**逐类召回**，不看总准确率：多数类占比高时 91% 的准确率
+> 可能对应「低头写字召回 43%」这种完全不可用的模型。
+
 `scripts/`（共用 `_CONVENTIONS.md` 硬契约）：
 
 | 脚本 | 作用 |
@@ -212,6 +236,8 @@ D:\yolo_env\Scripts\python.exe -m huicha.cli --help
 | `verify_online.mjs` | **在线协议验收**：WebSocket 连收 6 帧、JPEG 互异、136 点齐全、无姓名字段 |
 | `prepare_clabehavior.py` | ClaBehavior 数据 → 三类训练集 |
 | `prepare_scb5.py` | SCB-Dataset YOLO 子包 → 训练集；只映射 `hand-raising→8 / write→1 / BowHead→14`，`read` 与 `TurnHead` 明确排除 |
+| `build_merged_trainset.py` | 合并多个就绪数据集（硬链接复用图片，不占额外空间） |
+| `diagnose_domain_shift.py` | ★ **合并多来源数据前必做**的体检：输出「源可区分度」与「类不平衡比」，>0.85 判定禁止合并 |
 | `verify_behavior_runtime.py` | 行为模型 NPZ 运行时自检 |
 | `collect.py / convert_label.py / split_dataset.py / kappa_check.py / train_behavior.py / calibrate.py / bench_fps.py / ablation.py` | 数据采集 / 标注转换 / 划分 / 一致性 / 训练 / 标定 / 帧率 / 消融 |
 
@@ -280,7 +306,7 @@ D:\ETest5\Python38\python.exe -m pytest backend\tests -q      # 当前 12 项全
 6. TensorRT、GPU ONNX、全帧实时性能均未验证（实测约 0.2–4.6 帧/s，取决于是否含模型加载）；
 7. 座位掩膜仍关闭；
 8. 服务随会话中断会停止：**接手先检查 8000 / 5174 端口，不要假定服务仍在运行**；
-9. **行为数据仍缺 10 类**：已用 SCB-Dataset 补出「严重低头」**4097 个真实 RTMW 姿态样本**（`data/scb5-ready/`），但 `behavior.npz` **尚未用这批数据重训**，线上仍是 3 类模型；其余 10 类无样本；
+9. **行为数据仍缺 10 类**：已用 SCB-Dataset 补出「严重低头」**4097 个真实 RTMW 姿态样本**（`data/scb5-ready/`），但**已验证不能直接并入训练**——用 56 维特征区分两个数据源的交叉验证准确率 92.1%，合并后原三类召回从 97.09% 掉到 88.37%，故**未替换线上权重**。合并前须先跑 `scripts/diagnose_domain_shift.py` 体检；
 10. 从 hf-mirror 下载 SCB 包**极慢**（实测约 0.1–0.14 MB/s，779MB 需数小时），下载脚本支持 `curl -C -` 断点续传；
 11. 前端热更新时若编辑工具残留 `.tmpdir` 临时目录，Vite watcher 会因 `EBUSY` 崩溃退出——清理后重启即可。
 
@@ -289,8 +315,8 @@ D:\ETest5\Python38\python.exe -m pytest backend\tests -q      # 当前 12 项全
 1. 为真实视频补**逐人行为真值**（帧号 × 轨迹 ID × 真实行为），重点修正「坐姿误判为起立」；
 2. 找一段**明确包含抬手动作**的视频做第三类专项验证；
 3. 在目标教室做**阈值标定**（`scripts/calibrate.py` → `configs/calib.yaml`），让专注度从几何输出变成可用指标；
-4. 用 `scripts/prepare_scb5.py` 把 SCB 数据并入训练，先从「严重低头」与「抬手」扩起；
-   —— 「严重低头」数据**已就绪**（`data/scb5-ready/`，4097 人），下一步是合并进 `train_behavior.py` 重训；
+4. 「严重低头」数据**已就绪但不可直接合并**（`data/scb5-ready/`，4097 人）。可行路径：
+   给真实课堂视频补逐人真值（唯一同分布数据，优先级最高）→ 或用 SCB 训练独立的「低头」模型与三类模型并行输出 → 或做域适应后再合并；
 5. 全帧性能与 GPU / TensorRT 路线（`bench_fps.py`、`deploy/runtime.py`）；
 6. 剩余类别行为的数据补充与训练（数据选型见 `docs/真实课堂数据集.md`）。
 

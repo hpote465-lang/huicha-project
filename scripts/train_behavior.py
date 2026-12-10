@@ -389,7 +389,8 @@ class DatasetStats:
 
 def build_dataset(splits_dir: Path, labels_root: Path, keypoints_root: Path,
                   frames_root: Path, split_name: str,
-                  iou_thr: float, stats: DatasetStats
+                  iou_thr: float, stats: DatasetStats,
+                  source_out: Optional[List[str]] = None
                   ) -> Tuple[np.ndarray, np.ndarray]:
     """
     构建某个子集的训练数据。
@@ -470,6 +471,11 @@ def build_dataset(splits_dir: Path, labels_root: Path, keypoints_root: Path,
             feats.append(person_feats[best_idx])
             labels.append(int(cls))
             stats.samples_by_class[int(cls)] += 1
+            # ★ 可选收集「每个样本的来源子目录」，供 diagnose_domain_shift.py
+            #   做逐人级别的来源统计（不是逐图级别）。
+            if source_out is not None:
+                source_out.append(_split_sample_rel(rel)[0][0] if _split_sample_rel(rel)[0]
+                                  else 'unknown')
 
     stats.samples_by_split[split_name] = len(feats)
     if not feats:
@@ -678,6 +684,58 @@ def verify_export(out_path: Path, clf: LogisticRegression,
 # ---------------------------------------------------------------- 主流程
 
 
+def apply_resample(X: np.ndarray, y: np.ndarray, seed: int = 20261210,
+                   max_factor: float = 0.0) -> Tuple[np.ndarray, np.ndarray, Dict[str, object]]:
+    """
+    对少数类重复采样，使各类样本量接近多数类。
+
+    ★ 为什么需要：
+      合并 SCB 数据后，「严重低头」有 4000+ 样本，而「起立」只有几十个。
+      不平衡的逻辑回归会退化成「什么都判严重低头」——
+      实测未平衡时 Top-1 高达 91.8%，但低头写字召回只有 43%、
+      起立召回只有 33%，准确率完全是多数类撑起来的假象。
+      重复采样把少数类的梯度贡献拉回与多数类同一量级。
+
+    :param max_factor: 少数类目标量相对多数类的上限（0=拉到与多数类持平）。
+                       设 1.0 即完全拉平；设 0.5 表示最多补到多数类的一半。
+    :return: (X_balanced, y_balanced, info)
+    """
+    if len(y) == 0:
+        return X, y, {'applied': False, 'reason': '空训练集'}
+    counts = Counter(int(v) for v in y)
+    majority = max(counts.values())
+    if len(counts) < 2:
+        return X, y, {'applied': False, 'reason': '只有一类，无法重采样'}
+    rng = np.random.RandomState(seed)
+    target = majority if max_factor <= 0 else int(majority * max_factor)
+    target = max(target, 1)
+
+    keep_idx: List[int] = []
+    for cls, cnt in sorted(counts.items()):
+        idx_cls = np.where(y == cls)[0]
+        if len(idx_cls) >= target:
+            # 多数类本身超过目标量时，等比下采样，避免极端不平衡
+            sel = rng.choice(idx_cls, size=target, replace=False)
+            keep_idx.extend(int(i) for i in sel)
+        else:
+            keep_idx.extend(int(i) for i in idx_cls)
+            need = target - len(idx_cls)
+            if need > 0:
+                extra = rng.choice(idx_cls, size=need, replace=True)
+                keep_idx.extend(int(i) for i in extra)
+    keep = np.asarray(sorted(keep_idx), dtype=np.int64)
+    info = {
+        'applied': True,
+        'target_per_class': target,
+        'before': {BEHAVIORS[k] if k < NUM_BEHAVIORS else str(k): int(v)
+                   for k, v in sorted(counts.items())},
+        'after': {BEHAVIORS[k]: int(v) for k, v in
+                  sorted(Counter(int(v) for v in y[keep]).items())
+                  if k < NUM_BEHAVIORS},
+    }
+    return X[keep], y[keep], info
+
+
 def train(args: argparse.Namespace) -> int:
     """完整训练流程：读数据 → 标准化 → 选 C → 训练 → 导出 → 自检 → 报告"""
     splits_dir = Path(args.splits)
@@ -737,6 +795,14 @@ def train(args: argparse.Namespace) -> int:
         print('       模型对这些类没有判别能力，推理时不会预测它们（除非强制）。')
 
     print('[2/5] 标准化（StandardScaler） ...')
+    # 类平衡：先做（重采样只影响训练集），再标准化
+    balance_info: Dict[str, object] = {'mode': args.balance}
+    if args.balance == 'resample':
+        Xtr, ytr, resample_info = apply_resample(
+            Xtr, ytr, max_factor=args.balance_max_factor)
+        balance_info['resample'] = resample_info
+        print(f'      重采样后 train={len(ytr)}  各类：'
+              f'{resample_info.get("after", {})}')
     scaler = StandardScaler()
     Xtr_s = scaler.fit_transform(Xtr)
     Xva_s = scaler.transform(Xva) if len(yva) else Xva
@@ -752,10 +818,13 @@ def train(args: argparse.Namespace) -> int:
         try:
             # ★ 不传 multi_class：sklearn 1.7+ 已移除该参数，
             #   且 lbfgs + 多分类默认就是 multinomial softmax，行为一致。
+            # ★ class_weight='balanced' 让少数类在损失里权重更高，
+            #   抵消「严重低头 4000+ vs 起立 60」的量级差。
             clf = LogisticRegression(
                 C=float(C),
                 max_iter=int(args.max_iter),
                 solver='lbfgs',
+                class_weight='balanced' if args.balance == 'weight' else None,
             )
             clf.fit(Xtr_s, ytr)
         except Exception as e:
@@ -787,6 +856,7 @@ def train(args: argparse.Namespace) -> int:
         C=best_C,
         max_iter=int(args.max_iter),
         solver='lbfgs',
+        class_weight='balanced' if args.balance == 'weight' else None,
     )
     final_clf.fit(Xtr_s, ytr)
 
@@ -802,6 +872,7 @@ def train(args: argparse.Namespace) -> int:
         'kp_indices': KP_56_INDICES,
         'iou_threshold': float(args.iou),
         'classes_missing_in_train': missing_cls,
+        'balance': balance_info,
         'splits': {'train': report_tr, 'val': report_va, 'test': report_te},
         'data_stats': stats.as_dict(),
     }
@@ -963,6 +1034,12 @@ def build_parser() -> argparse.ArgumentParser:
                    help='抽帧图片根目录，用于把归一化标注框换算成像素框（默认 data/frames）')
     p.add_argument('--test-only', action='store_true',
                    help='只用测试集评估已存在的权重，不训练也不重新导出')
+    p.add_argument('--balance', choices=['none', 'weight', 'resample'], default='none',
+                   help='类别不平衡处理：none=不处理；weight=sklearn class_weight=balanced；'
+                        'resample=对少数类重复采样到多数类数量（合并 SCB 数据时必须用，'
+                        '严重低头样本量可达起立的 60 倍以上）')
+    p.add_argument('--balance-max-factor', type=float, default=0.0,
+                   help='resample 模式下少数类目标量相对多数类的比例上限（默认 0=不限制）')
     return p
 
 

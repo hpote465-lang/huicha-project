@@ -33,6 +33,7 @@ data/labels/faces/
 data/sessions/
 data/scb5/
 data/scb5-ready/
+data/behavior-merged/
 data/clabehavior/
 data/clabehavior-ready/
 # ★ 要写成 **/ 才能覆盖子目录里的压缩包（data/demo/ 下有 300MB 的 SCB 包）
