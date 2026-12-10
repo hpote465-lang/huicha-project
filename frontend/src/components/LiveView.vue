@@ -7,7 +7,7 @@
         {{ store.connected ? '实时分析中' : '等待后端连接' }}
       </span>
       <span class="tag">{{ store.backend || 'rtmw_onnx' }}</span>
-      <span class="panel-hint num">采样帧 {{ store.frame }} · {{ store.fps.toFixed(1) }} FPS</span>
+      <span class="panel-hint num">采样帧 {{ store.frame }} · {{ store.fps.toFixed(1) }} FPS<span v-if="store.behaviorSmoothWindow > 1"> · {{ store.behaviorSmoothWindow }} 帧行为平滑</span></span>
     </div>
 
     <div class="stage">

@@ -18,9 +18,11 @@
       </div>
     </div>
 
+    <AlertBanner />
+
     <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1.62fr)_minmax(340px,1fr)] gap-6 items-start">
       <div class="space-y-6"><LiveView /><AttentionChart /></div>
-      <div class="space-y-6"><AttentionGauge /><BehaviorBars mode="instant" /></div>
+      <div class="space-y-6"><AttentionGauge /><BehaviorBars mode="instant" /><ActivityFeed /></div>
     </div>
 
     <section class="panel">
@@ -48,7 +50,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Download } from '@element-plus/icons-vue'
-import { store, startRealVideo, avgAttention } from '../data/store'
+import { store, startRealVideo, avgAttention, resetRealtime } from '../data/store'
 import { startCamera, downloadCsv } from '../api/api'
 import { BEHAVIORS, BEHAVIOR_COLORS, BEHAVIOR_FALLBACK } from '../data/constants'
 import PageHeader from '../components/PageHeader.vue'
@@ -56,6 +58,8 @@ import LiveView from '../components/LiveView.vue'
 import AttentionGauge from '../components/AttentionGauge.vue'
 import AttentionChart from '../components/AttentionChart.vue'
 import BehaviorBars from '../components/BehaviorBars.vue'
+import ActivityFeed from '../components/ActivityFeed.vue'
+import AlertBanner from '../components/AlertBanner.vue'
 
 const busy = ref(false)
 const people = computed(() => store.people.filter(p => p.present))
@@ -82,7 +86,7 @@ async function start () {
 }
 async function camera () {
   busy.value = true
-  try { await startCamera(0); store.running = true; store.source = 'camera' } catch (e) { ElMessage.error(e.message) } finally { busy.value = false }
+  try { resetRealtime(); await startCamera(0); store.running = true; store.source = 'camera' } catch (e) { ElMessage.error(e.message) } finally { busy.value = false }
 }
 function exportCsv () { downloadCsv('/api/report.csv', '慧察_匿名实时报表.csv') }
 </script>

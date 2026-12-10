@@ -38,6 +38,7 @@ from .decision.behavior import BehaviorClassifier
 from .decision.dispersion import DispersionDetector
 from .decision.seatmask import SeatMasker
 from .decision.state import StateHub
+from .decision.temporal import BehaviorSmoother
 from .perception.face import FaceIdentifier
 from .perception.keypoint import KeypointBackend, create_backend
 from .perception.tracker import Tracker
@@ -56,6 +57,10 @@ class Pipeline:
         self.behavior = BehaviorClassifier()
         self.state = StateHub()
         self.dispersion = DispersionDetector(state=self.state)
+        self.behavior_smoother = BehaviorSmoother(
+            window=int(cfg_get('default', 'behavior_smooth_window', 5)),
+            min_votes=int(cfg_get('default', 'behavior_smooth_min_votes', 3)),
+            min_dwell=int(cfg_get('default', 'behavior_smooth_min_dwell', 3)))
         self.anonymous = bool(cfg_get('privacy', 'anonymous', True))
         self.face = None if self.anonymous else FaceIdentifier()
         self.seatmask = SeatMasker(
@@ -166,9 +171,9 @@ class Pipeline:
             elif tid in self._assess_cache:
                 p.attention, p.pitch, p.gaze, p.expression = self._assess_cache[tid]
 
-            # ④ 行为分类
+            # ④ 行为分类 + 逐轨迹时序平滑（只抑制抖动，不改变模型权重）
             br = self.behavior.predict(kp)
-            p.behavior = int(br.label_id)
+            p.behavior = self.behavior_smoother.update(tid, int(br.label_id))
             self.beh_count[p.behavior] += 1
 
             # ⑤ 注意力分散判定（复用 p.attention，不重新看俯仰角）
@@ -188,6 +193,7 @@ class Pipeline:
 
         # ⑥ 状态清理（超时 ID）
         self.dispersion.expire(alive_ids)
+        self.behavior_smoother.expire(alive_ids)
 
         # ⑦ 曲线
         if people:
@@ -278,6 +284,7 @@ class Pipeline:
         self.tracker.reset()
         self.state = StateHub()
         self.dispersion = DispersionDetector(state=self.state)
+        self.behavior_smoother.reset()
         self.frame_id = 0
         self.t0 = time.time()
         self.prev_ts = time.time()

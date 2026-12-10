@@ -135,6 +135,7 @@ class Runtime:
                 payload['frame_height'] = int(height)
         payload['backend'] = getattr(self.pipeline.backend, 'name', 'unknown')
         payload['behavior_ready'] = bool(self.pipeline.behavior.ready)
+        payload['behavior_smooth_window'] = self.pipeline.behavior_smoother.window
         payload['attention_calibrated'] = False
         self.publish(payload)
 

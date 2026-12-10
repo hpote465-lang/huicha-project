@@ -60,12 +60,14 @@ class DispersionDetector:
 
     def _make_event(self, track_id: str, name: str, source: str, label: str,
                     value: str, evidence: Dict[str, float],
-                    duration_s: float) -> DispersionEvent:
+                    duration_s: float, now: Optional[float] = None) -> DispersionEvent:
         self._event_seq += 1
+        # t 是本地钟点，不是视频秒数，也不能把 Unix 总秒数当“时分秒”格式化。
+        stamp = time.time() if now is None else now
         return DispersionEvent(
             event_id=self._event_seq,
             track_id=track_id,
-            t=self._fmt_ts(time.time() - (time.time() % 1)),
+            t=time.strftime('%H:%M:%S', time.localtime(stamp)),
             name=name,
             source=source,
             label=label,
@@ -143,7 +145,7 @@ class DispersionDetector:
 
         self._last_fire[track_id] = now
         return self._make_event(track_id, name, source, label, value,
-                                evidence, duration)
+                                evidence, duration, now=now)
 
     def expire(self, alive_ids, now: Optional[float] = None) -> List[str]:
         """清理超时的跟踪 ID 状态"""

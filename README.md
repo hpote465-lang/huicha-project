@@ -239,13 +239,14 @@ D:\yolo_env\Scripts\python.exe scripts\train_behavior.py `
 | `build_merged_trainset.py` | 合并多个就绪数据集（硬链接复用图片，不占额外空间） |
 | `diagnose_domain_shift.py` | ★ **合并多来源数据前必做**的体检：输出「源可区分度」与「类不平衡比」，>0.85 判定禁止合并 |
 | `verify_behavior_runtime.py` | 行为模型 NPZ 运行时自检 |
+| `verify_behavior_smoothing.py` | 量化平滑前后的逐人行为切换次数；只衡量振荡，不衡量准确率 |
 | `collect.py / convert_label.py / split_dataset.py / kappa_check.py / train_behavior.py / calibrate.py / bench_fps.py / ablation.py` | 数据采集 / 标注转换 / 划分 / 一致性 / 训练 / 标定 / 帧率 / 消融 |
 
 ### 自动化测试
 
 ```powershell
 cd D:\huicha-project
-D:\ETest5\Python38\python.exe -m pytest backend\tests -q      # 当前 12 项全过
+D:\ETest5\Python38\python.exe -m pytest backend\tests -q      # 当前 18 项全过
 ```
 
 | 测试文件 | 覆盖内容 |
@@ -253,6 +254,7 @@ D:\ETest5\Python38\python.exe -m pytest backend\tests -q      # 当前 12 项全
 | `test_rtmw_layout.py` | 133→136 点分段映射、派生的扩展点、低置信度回退、输入不被篡改 |
 | `test_sessions.py` | 会话读写/删除、目录穿越防护、**身份与图像字段落盘闸门** |
 | `test_server_privacy.py` | roster 三接口 403、health/attendance 无姓名、两个 CSV 表头、停止后只落一份会话且幂等 |
+| `test_temporal_behavior.py` | 行为滑窗/驻留平滑、轨迹独立与过期清理、事件本地时间格式 |
 
 > 测试用 `TestClient` + 临时会话目录，**不加载真实模型**，秒级跑完；
 > 改动 `rtmw.py` 的点序或 CSV 列时，这里会先报红。
@@ -284,7 +286,7 @@ D:\ETest5\Python38\python.exe -m pytest backend\tests -q      # 当前 12 项全
 
 | 验收项 | 命令 | 产物 |
 |---|---|---|
-| 自动化测试 | `D:\ETest5\Python38\python.exe -m pytest backend\tests -q` | 12 passed |
+| 自动化测试 | `D:\ETest5\Python38\python.exe -m pytest backend\tests -q` | 18 passed |
 | 一键启停 | `start.bat` → 使用 → `stop.bat` | `reports\server-*.log`、`reports\vite-*.log` |
 | 在线协议 | `node scripts\verify_online.mjs`（先启动后端） | `reports\online_websocket_check.json` |
 | 离线完整视频 | `D:\yolo_env\Scripts\python.exe scripts\run_real_video.py` | `reports\real_classroom_annotated.mp4/.jpg` + `real_video_e2e.json` |
@@ -299,7 +301,7 @@ D:\ETest5\Python38\python.exe -m pytest backend\tests -q      # 当前 12 项全
 ## 九、已知问题（2026-12-10 更新）
 
 1. 视频无逐人行为真值，**不能声称视频识别准确率为 97.09%**；
-2. 已观察到坐着的学生被误判为「起立」，行为模型阈值/特征需修正；
+2. 已观察到坐着的学生被误判为「起立」；新增的 5 帧行为平滑使真实记录中的标签切换减少 **69.2%**（78→24），但**持续误分类仍未修正**，需真值与模型修正；
 3. 当前视频**没有抬手预测**，第三类未经真实视频验证；
 4. 最大 5 人 / 5 条轨迹可能含误检或轨迹断裂，未逐帧人工核验；
 5. 专注度是未标定几何输出，不能用于考核或处分；
