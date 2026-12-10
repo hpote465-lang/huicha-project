@@ -43,9 +43,9 @@ def draw(frame, people):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--video', type=Path, default=ROOT / 'data/raw_videos/classroom.mp4')
-    ap.add_argument('--output', type=Path, default=ROOT / 'reports/real_classroom_annotated.mp4')
-    ap.add_argument('--report', type=Path, default=ROOT / 'reports/real_video_e2e.json')
+    ap.add_argument('--video', type=Path, default=ROOT / 'data/raw_videos/classroom_cn.mp4')
+    ap.add_argument('--output', type=Path, default=ROOT / 'reports/domestic_classroom_annotated.mp4')
+    ap.add_argument('--report', type=Path, default=ROOT / 'reports/domestic_video_e2e.json')
     ap.add_argument('--stride', type=int, default=10)
     ap.add_argument('--max-frames', type=int, default=0)
     args = ap.parse_args()

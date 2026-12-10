@@ -68,7 +68,7 @@ node scripts\verify_online.mjs     # → reports\online_websocket_check.json，�
 | 服务端解释器 | `D:\ETest5\Python38\python.exe`（fastapi/uvicorn/onnxruntime；pip 走不通代理，装不了新包） |
 | 训练/离线解释器 | `D:\yolo_env\Scripts\python.exe`（numpy/cv2/sklearn/scipy/torch 齐全） |
 | ONNX 模型缓存 | `C:\Users\Lenovo\.cache\rtmlib\hub\checkpoints`（首次推理自动下载，配置见 `backend/configs/keypoint.yaml`） |
-| 默认分析视频 | `data\raw_videos\classroom.mp4`（1920×1080 / 30fps / 984 帧 / 32.8 秒） |
+| 默认分析视频 | `data\raw_videos\classroom_cn.mp4`（国内课堂，1920×1080 / 30fps / 1115 帧 / 37.2 秒；来源见 `docs/演示视频来源.md`） |
 | 上传视频落盘 | `backend\uploads\` |
 | 运行日志 | `reports\server-stdout.log`、`reports\server-stderr.log`、`reports\vite-*.log` |
 
@@ -289,7 +289,7 @@ D:\ETest5\Python38\python.exe -m pytest backend\tests -q      # 当前 18 项全
 | 自动化测试 | `D:\ETest5\Python38\python.exe -m pytest backend\tests -q` | 18 passed |
 | 一键启停 | `start.bat` → 使用 → `stop.bat` | `reports\server-*.log`、`reports\vite-*.log` |
 | 在线协议 | `node scripts\verify_online.mjs`（先启动后端） | `reports\online_websocket_check.json` |
-| 离线完整视频 | `D:\yolo_env\Scripts\python.exe scripts\run_real_video.py` | `reports\real_classroom_annotated.mp4/.jpg` + `real_video_e2e.json` |
+| 离线完整视频 | `D:\ETest5\Python38\python.exe scripts\run_real_video.py`（需 rtmlib） | `reports\domestic_classroom_annotated.mp4/.jpg` + `domestic_video_e2e.json` |
 | 行为模型自检 | `D:\yolo_env\Scripts\python.exe scripts\verify_behavior_runtime.py` | `reports\behavior_runtime_check.json` |
 | 会话落盘 | 启动视频 → `/api/stop` → 打开「隐私与数据」页 | `data\sessions\*.json` + 页面表格 |
 | 前端构建 | `cd frontend; npm run build` | `frontend\dist\` |

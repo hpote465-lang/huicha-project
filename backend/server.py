@@ -53,7 +53,7 @@ from huicha.pipeline import Pipeline
 DIST_DIR = os.path.join(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))), 'frontend', 'dist')
 DEFAULT_VIDEO = os.path.join(os.path.dirname(os.path.dirname(
-    os.path.abspath(__file__))), 'data', 'raw_videos', 'classroom.mp4')
+    os.path.abspath(__file__))), 'data', 'raw_videos', 'classroom_cn.mp4')
 #: 匿名会话汇总目录；测试可用环境变量改到临时目录，避免污染真实历史。
 SESSIONS_DIR = os.environ.get('HUICHA_SESSIONS_DIR', os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'sessions'))
