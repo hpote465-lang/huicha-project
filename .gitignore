@@ -30,6 +30,18 @@ backend/_srv.err
 data/raw_videos/
 data/frames/
 data/labels/faces/
+data/sessions/
+data/scb5/
+data/scb5-ready/
+data/clabehavior/
+data/clabehavior-ready/
+# ★ 要写成 **/ 才能覆盖子目录里的压缩包（data/demo/ 下有 300MB 的 SCB 包）
+data/**/*.zip
+data/*.zip
+
+# ---- 文档备份（替换前的旧版本，仅本地留档）----
+docs/_backup_*/
+
 # ★ data/_selftest/ 不忽略：
 #   里面是无真实数据时的自测夹具（1.3MB），
 #   让人拿到仓库就能复现全部脚本验证，不必等采到数据。

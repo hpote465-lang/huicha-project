@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import base64
 import csv
 import io
 import json
@@ -43,6 +44,7 @@ except ImportError:
     FASTAPI_OK = False
 
 from huicha.common import config as cfg
+from huicha.common.sessions import SessionStore
 from huicha.common.types import BEHAVIORS, LEVELS
 from huicha.perception.facebank import FaceBank
 from huicha.pipeline import Pipeline
@@ -50,6 +52,11 @@ from huicha.pipeline import Pipeline
 #: 前端构建产物目录
 DIST_DIR = os.path.join(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))), 'frontend', 'dist')
+DEFAULT_VIDEO = os.path.join(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__))), 'data', 'raw_videos', 'classroom.mp4')
+#: 匿名会话汇总目录；测试可用环境变量改到临时目录，避免污染真实历史。
+SESSIONS_DIR = os.environ.get('HUICHA_SESSIONS_DIR', os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'sessions'))
 
 
 # ==================================================================
@@ -61,24 +68,29 @@ class Runtime:
     def __init__(self) -> None:
         self.pipeline = Pipeline()
         self.running = False
-        self.source = 'mock'
-        self.model = 'rtmpose-m'
-        self.precision = 'fp16'
+        self.source = 'upload'
+        self.model = 'rtmw-dw-l-m'
+        self.precision = 'onnx-fp32'
         self.thread: Optional[threading.Thread] = None
         self.stop_flag = threading.Event()
         self.latest: Optional[Dict[str, Any]] = None
         self.latest_lock = threading.Lock()
         self.started_at = time.time()
-        self.video_path: Optional[str] = None
+        self.video_path: Optional[str] = DEFAULT_VIDEO if os.path.exists(DEFAULT_VIDEO) else None
         self.camera_index = 0
         self.error = ''
         self.frames = 0
+        self.sessions = SessionStore(SESSIONS_DIR)
+        self.session_id: Optional[str] = None
+        self._session_saved = False
+        self._session_lock = threading.Lock()
         # 专注度统计（供 /api/report 用）
         self.att_sum = 0.0
         self.att_n = 0
         self.att_min = 1.0
         self.att_max = 0.0
         self.level_hist = [0, 0, 0, 0]
+        self.present_counts: List[int] = []
         #: 四档等级阈值（启动时取一次，不要每帧都读 yaml）
         self.level_thresholds = cfg.all_thresholds().get('levelThresholds') or [
             [0.72, 0], [0.45, 1], [0.28, 2], [0.0, 3]]
@@ -90,7 +102,9 @@ class Runtime:
         self.frames += 1
         # 累计专注度统计：每帧取在场学生的平均分
         people = payload.get('people') or []
-        vals = [float(p.get('attention', 0.0)) for p in people if p.get('present')]
+        present_people = [p for p in people if p.get('present')]
+        self.present_counts.append(len(present_people))
+        vals = [float(p.get('attention', 0.0)) for p in present_people]
         if vals:
             avg = sum(vals) / len(vals)
             self.att_sum += avg
@@ -102,6 +116,27 @@ class Runtime:
                     continue
                 lv = self._level_of(float(p.get('attention', 0.0)))
                 self.level_hist[lv] += 1
+
+    def publish_result(self, res, frame) -> None:
+        """Publish real frame + anonymous detections to the dashboard."""
+        import cv2
+        payload = res.to_dict()
+        if frame is not None:
+            height, width = frame.shape[:2]
+            preview = frame
+            if width > 960:
+                scale = 960.0 / width
+                preview = cv2.resize(frame, (960, int(height * scale)))
+            ok, encoded = cv2.imencode('.jpg', preview, [cv2.IMWRITE_JPEG_QUALITY, 72])
+            if ok:
+                payload['frame_jpeg'] = ('data:image/jpeg;base64,' +
+                    base64.b64encode(encoded.tobytes()).decode('ascii'))
+                payload['frame_width'] = int(width)
+                payload['frame_height'] = int(height)
+        payload['backend'] = getattr(self.pipeline.backend, 'name', 'unknown')
+        payload['behavior_ready'] = bool(self.pipeline.behavior.ready)
+        payload['attention_calibrated'] = False
+        self.publish(payload)
 
     def _level_of(self, v: float) -> int:
         """专注度 → 四档等级（与 attention.yaml 的 level_thresholds 一致）"""
@@ -121,6 +156,7 @@ class Runtime:
         self.att_min = 1.0
         self.att_max = 0.0
         self.level_hist = [0, 0, 0, 0]
+        self.present_counts = []
 
     # ------------------------------------------------------------ 跑视频
     def start(self, source: str = 'mock',
@@ -132,6 +168,10 @@ class Runtime:
         self.camera_index = int(camera_index)
         self.pipeline.reset()
         self.reset_stats()
+        self._session_saved = False
+        self.session_id = None
+        with self.latest_lock:
+            self.latest = None
         self.error = ''
         self.stop_flag.clear()
         self.running = True
@@ -145,36 +185,79 @@ class Runtime:
         if self.thread and self.thread.is_alive():
             self.thread.join(timeout=3.0)
         self.thread = None
+        self._save_session()
+
+    def _save_session(self) -> Optional[str]:
+        """会话结束/切换时保存匿名聚合汇总；每段会话只保存一次。"""
+        with self._session_lock:
+            if self._session_saved:
+                return self.session_id
+            self._session_saved = True
+            if not self.frames or not self.pipeline.anonymous:
+                return None
+            import statistics
+            ended_at = time.time()
+            duration = max(0.0, ended_at - self.started_at)
+            counts = self.present_counts
+            att_avg = self.att_sum / self.att_n if self.att_n else 0.0
+            summary = {
+                'schema_version': 1,
+                'started_at': self.started_at,
+                'ended_at': ended_at,
+                'duration_s': round(duration, 3),
+                'source': self.source,
+                'backend': getattr(self.pipeline.backend, 'name', 'unknown'),
+                'anonymous': True,
+                'track_scope': 'current_video_only',
+                'frames': int(self.frames),
+                'stream_time_s': round(self.pipeline.stream_time, 3),
+                'processed_fps': round(self.frames / duration, 3) if duration else 0.0,
+                'attention_calibrated': False,
+                'present': {
+                    'min': min(counts) if counts else 0,
+                    'median': float(statistics.median(counts)) if counts else 0.0,
+                    'max': max(counts) if counts else 0,
+                    'unique_tracks': len(self.pipeline.attendance),
+                },
+                'attention': {
+                    'avg': round(att_avg, 4),
+                    'min': round(self.att_min, 4) if self.att_n else 0.0,
+                    'max': round(self.att_max, 4) if self.att_n else 0.0,
+                    'samples': int(self.att_n),
+                },
+                'behaviors': [
+                    {'id': i, 'label': BEHAVIORS[i], 'count': int(count)}
+                    for i, count in enumerate(self.pipeline.beh_count) if count
+                ],
+                'attendance': self.pipeline.attendance_rows(),
+                'error': self.error,
+            }
+            self.session_id = self.sessions.save(summary)
+            if self.session_id:
+                print(f'[sessions] 已保存匿名会话 {self.session_id}')
+            return self.session_id
 
     def _worker(self) -> None:
         """后台线程：跑管线并把结果塞进 latest"""
         try:
             if self.source == 'upload' and self.video_path \
                     and os.path.exists(self.video_path):
-                for res in self.pipeline.run_video(self.video_path):
+                stride = int(cfg.get('default', 'video_frame_stride', 10))
+                for res in self.pipeline.run_video(self.video_path, frame_stride=stride):
                     if self.stop_flag.is_set():
                         break
-                    self.publish(res.to_dict())
+                    self.publish_result(res, self.pipeline.last_frame)
                     time.sleep(1.0 / 15.0)
             elif self.source == 'camera':
                 self._worker_camera()
             else:
-                # 演示模式：没有视频源时持续跑仿真帧
-                import numpy as np
-                blank = np.zeros((720, 1280, 3), dtype=np.uint8)
-                # ★ 仿真按约定的 15fps 走时间轴：
-                #   若用真实处理耗时当 dt（仿真一帧只要几毫秒），
-                #   「持续 6 秒」的判定要攒上千帧才成立 → 事件永远不触发。
-                self.pipeline.set_fixed_dt(1.0 / 15.0)
-                while not self.stop_flag.is_set():
-                    res = self.pipeline.process_frame(blank)
-                    self.publish(res.to_dict())
-                    time.sleep(1.0 / 15.0)
+                raise RuntimeError('没有可用真实视频源；匿名实时模式不会生成 Mock 人物')
         except Exception as e:                                    # noqa: BLE001
             self.error = f'运行异常：{e!r}'
             print(f'[pipeline] 运行异常: {e!r}')
         finally:
             self.running = False
+            self._save_session()
 
     def _worker_camera(self) -> None:
         """摄像头实时输入"""
@@ -194,7 +277,7 @@ class Runtime:
                     self.error = '摄像头读取失败（可能被其他程序占用）'
                     break
                 res = self.pipeline.process_frame(frame)
-                self.publish(res.to_dict())
+                self.publish_result(res, frame)
                 time.sleep(1.0 / 15.0)
         finally:
             cap.release()
@@ -340,14 +423,18 @@ if FASTAPI_OK:
                "camera_index": 0}
         """
         payload = await read_payload(request)
-        source = str(payload.get('source') or 'mock')
+        source = str(payload.get('source') or 'upload')
         model = str(payload.get('model') or RUNTIME.model)
         precision = str(payload.get('precision') or RUNTIME.precision)
         cam = int(payload.get('camera_index') or 0)
         RUNTIME.model = model
         RUNTIME.precision = precision
+        if source == 'mock':
+            source = 'upload'  # 兼容旧前端按钮，但实际运行真实课堂视频
         if source == 'upload' and not RUNTIME.video_path:
-            source = 'mock'
+            raise HTTPException(400, '没有真实课堂视频，请先上传')
+        if source == 'upload' and not os.path.isabs(RUNTIME.video_path):
+            RUNTIME.video_path = os.path.abspath(RUNTIME.video_path)
         RUNTIME.start(source=source, video_path=RUNTIME.video_path,
                       camera_index=cam)
         return {'ok': True, 'source': source, 'model': model,
@@ -370,7 +457,7 @@ if FASTAPI_OK:
         if not name:
             name = 'video.mp4'
         os.makedirs('uploads', exist_ok=True)
-        dst = os.path.join('uploads', name)
+        dst = os.path.abspath(os.path.join('uploads', name))
         with open(dst, 'wb') as fp:
             fp.write(f['content'])
         RUNTIME.video_path = dst
@@ -487,17 +574,26 @@ if FASTAPI_OK:
         """
         return await set_config(request)
 
-    # ---------------------------------------------------------- 人脸库
+    # ---------------------------------------------------------- 人脸库（匿名模式下关闭）
+    def _identity_disabled():
+        """匿名模式下人脸库接口一律 403：不实例化 FaceIdentifier，也不允许登记身份。"""
+        if RUNTIME.pipeline.anonymous:
+            raise HTTPException(
+                403, '系统运行于匿名模式，人脸库/身份登记功能已关闭（privacy.yaml: anonymous=true）。'
+                     '如需启用，请由管理员修改配置并重启服务。')
+        return None
+
     @app.get('/api/roster')
     async def roster_list():
-        """人脸库列表 + 概览"""
+        """人脸库列表 + 概览（匿名模式返回 403）"""
+        _identity_disabled()
         bank = FaceBank(cfg.get('face', 'facebank', 'data/labels/faces'))
         return {'identities': bank.list_identities(), 'stats': bank.stats()}
 
     @app.post('/api/roster')
     async def roster_add(request: Request):
         """
-        登记人脸。
+        登记人脸（匿名模式返回 403）。
 
         两种方式：
           1) multipart：name + file（jpg/png 人脸照片）
@@ -505,6 +601,7 @@ if FASTAPI_OK:
           2) JSON：{"name": "张三", "encodings": [[128 个数], ...]}
              或 {"name": "张三", "keypoints": [[136*3 个数], ...]}（几何描述子）
         """
+        _identity_disabled()
         ctype = (request.headers.get('content-type') or '').lower()
         bank = FaceBank(cfg.get('face', 'facebank', 'data/labels/faces'))
 
@@ -574,12 +671,32 @@ if FASTAPI_OK:
 
     @app.delete('/api/roster/{who}')
     async def roster_delete(who: str):
-        """删除一个身份（连同目录）"""
+        """删除一个身份（匿名模式返回 403）"""
+        _identity_disabled()
         bank = FaceBank(cfg.get('face', 'facebank', 'data/labels/faces'))
         if not bank.delete(who):
             raise HTTPException(404, f'人脸库中没有「{who}」')
         RUNTIME.pipeline.face.reload_bank()
         return {'ok': True, 'deleted': who}
+
+    # ---------------------------------------------------------- 匿名历史会话
+    @app.get('/api/sessions')
+    async def sessions_list():
+        """已结束的匿名会话汇总（倒序，不含逐帧图像/关键点/姓名）。"""
+        return {'sessions': RUNTIME.sessions.list()}
+
+    @app.get('/api/sessions/{session_id}')
+    async def session_detail(session_id: str):
+        data = RUNTIME.sessions.get(session_id)
+        if data is None:
+            raise HTTPException(404, '会话不存在或编号无效')
+        return data
+
+    @app.delete('/api/sessions/{session_id}')
+    async def session_delete(session_id: str):
+        if not RUNTIME.sessions.delete(session_id):
+            raise HTTPException(404, '会话不存在或编号无效')
+        return {'ok': True, 'deleted': session_id}
 
     # ---------------------------------------------------------- 报告
     @app.get('/api/report')
@@ -620,20 +737,20 @@ if FASTAPI_OK:
 
     @app.get('/api/report.csv')
     async def report_csv():
-        """综合报告 CSV：一人一行"""
+        """匿名到课明细 CSV：一条临时轨迹一行（无姓名列）"""
         rows = RUNTIME.pipeline.attendance_rows()
-        header = ['目标ID', '姓名', '识别帧数', '平均专注度', '到课状态']
-        data = [[r['track_id'], r['name'], r['frames'],
+        header = ['目标ID', '观测帧数', '平均专注度(未标定)', '到课状态']
+        data = [[r['track_id'], r['frames'],
                  f"{r['attention_avg']:.4f}", '到课'] for r in rows]
         return _csv_response(_csv_bytes(header, data), 'huicha_report.csv')
 
     # ---------------------------------------------------------- 导出
     @app.get('/api/export.csv')
     async def export_csv():
-        """注意力分散事件 CSV（带 UTF-8 BOM，Excel 直开不乱码）"""
+        """注意力分散事件 CSV（带 UTF-8 BOM，Excel 直开不乱码；匿名，无姓名列）"""
         snap = RUNTIME.get_latest() or {}
-        header = ['时刻', '姓名', '目标ID', '事件类型', '证据值']
-        rows = [[e.get('t', ''), e.get('name', ''), e.get('track_id', ''),
+        header = ['时刻', '目标ID', '事件类型', '证据值']
+        rows = [[e.get('t', ''), e.get('track_id', ''),
                  e.get('label', ''), e.get('value', '')]
                 for e in snap.get('events', [])]
         return _csv_response(_csv_bytes(header, rows), 'huicha_events.csv')
@@ -642,17 +759,20 @@ if FASTAPI_OK:
     @app.websocket('/ws')
     async def ws_endpoint(ws: WebSocket):
         await ws.accept()
+        last_sent = -1
         try:
             while True:
                 payload = RUNTIME.get_latest()
-                if payload:
+                if payload and int(payload.get('frame_id', 0)) != last_sent:
                     await ws.send_text(json.dumps(payload, ensure_ascii=False))
-                else:
+                    last_sent = int(payload.get('frame_id', 0))
+                elif payload is None and last_sent < 0:
                     await ws.send_text(json.dumps({
                         'frame_id': 0, 'people': [], 'history': [],
                         'behCount': [], 'events': [], 'fps': 0, 'present': 0
                     }, ensure_ascii=False))
-                await asyncio.sleep(1.0 / 15.0)
+                    last_sent = 0
+                await asyncio.sleep(0.05)
         except WebSocketDisconnect:
             pass
         except Exception:

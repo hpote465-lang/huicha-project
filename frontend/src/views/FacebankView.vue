@@ -1,212 +1,196 @@
 <template>
-  <div class="space-y-6 animate-fade-in">
-    <PageHeader title="人脸库管理" subtitle="登记、查看与删除学生人脸特征；新增身份 = 新增目录，无需改代码">
-      <template #actions>
-        <button class="btn-outline !px-3.5 !py-2 disabled:opacity-60" :disabled="busy" @click="reload">
-          <el-icon class="mr-1"><Refresh /></el-icon>刷新
-        </button>
-        <button class="btn-primary !px-3.5 !py-2 disabled:opacity-60" :disabled="busy" @click="openEnroll">
-          <el-icon class="mr-1"><Plus /></el-icon>登记人脸
-        </button>
-      </template>
-    </PageHeader>
+  <div class="space-y-6">
+    <PageHeader title="隐私与数据" subtitle="系统只输出人数、临时轨迹和聚合行为，不建立学生身份库" />
 
-    <!-- 统计条 -->
-    <div class="grid gap-4 grid-cols-2 lg:grid-cols-4">
-      <div v-for="s in summary" :key="s.label" class="card !p-0">
-        <div class="p-5">
-          <div class="text-xs text-gray-400">{{ s.label }}</div>
-          <div class="mt-1 flex items-baseline gap-1">
-            <span class="text-2xl font-bold num" :style="{ color: s.color }">{{ s.value }}</span>
-            <span class="text-xs text-gray-400">{{ s.unit }}</span>
-          </div>
-          <div class="mt-2 text-[11px] text-gray-400 truncate" :title="s.hint">{{ s.hint }}</div>
-        </div>
+    <div class="stat-row grid-cols-2 lg:grid-cols-4">
+      <div v-for="c in cards" :key="c.label" class="stat">
+        <div class="stat-label">{{ c.label }}</div>
+        <div class="mt-1.5 text-[20px] leading-none font-medium text-ink">{{ c.value }}</div>
       </div>
     </div>
 
-    <!-- 登记表单 -->
-    <section v-if="showEnroll" class="card !p-0">
-      <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
-        <h2 class="panel-title">登记人脸</h2>
-        <span class="ml-auto text-xs text-gray-400">上传正面人脸照片（jpg / png）</span>
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">数据处理边界</h2>
+        <span class="panel-hint">当前匿名模式的实际行为</span>
       </div>
-      <div class="p-6">
-        <div class="grid gap-4 sm:grid-cols-[1fr_1fr_auto] items-end">
-          <div>
-            <label class="text-xs text-gray-500">姓名</label>
-            <input v-model="form.name" type="text" class="input-primary mt-1 !text-[13px]"
-                   placeholder="例如：张思远" />
-          </div>
-          <div>
-            <label class="text-xs text-gray-500">人脸照片</label>
-            <input ref="photoInput" type="file" accept="image/png,image/jpeg"
-                   class="input-primary mt-1 !text-[13px] !py-1.5" />
-          </div>
-          <div class="flex items-center gap-2">
-            <button class="btn-primary !px-4 !py-2 disabled:opacity-60" :disabled="busy" @click="submitEnroll">
-              {{ busy ? '提交中…' : '提交登记' }}
-            </button>
-            <button class="btn-outline !px-4 !py-2" @click="showEnroll = false">取消</button>
-          </div>
+      <dl class="divide-y divide-line-soft">
+        <div v-for="r in rules" :key="r.title"
+             class="grid gap-1 sm:gap-6 px-5 py-4 sm:grid-cols-[180px_1fr]">
+          <dt class="text-[14px] font-medium text-ink">{{ r.title }}</dt>
+          <dd class="text-[13px] text-ink-2 leading-relaxed">{{ r.text }}</dd>
         </div>
-        <p class="text-[11px] text-gray-400 mt-3 leading-relaxed">
-          ★ 服务器需要安装 <code class="font-mono">face_recognition</code> 才能从照片提取 128 维特征；
-          未安装时接口会返回 501 并说明原因。若需免依赖登记，可改用 JSON 方式提交
-          已算好的特征向量（<code class="font-mono">POST /api/roster</code>）。
-        </p>
+      </dl>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">当前会话</h2>
+      </div>
+      <div class="panel-body grid sm:grid-cols-3 gap-5">
+        <div>
+          <div class="text-[12px] text-ink-2">真实感知后端</div>
+          <div class="num text-[15px] font-medium text-ink mt-1">{{ store.backend || 'rtmw_onnx' }}</div>
+        </div>
+        <div>
+          <div class="text-[12px] text-ink-2">匿名临时轨迹</div>
+          <div class="num text-[15px] font-medium text-ink mt-1">{{ store.people.length }} 条</div>
+        </div>
+        <div>
+          <div class="text-[12px] text-ink-2">身份识别</div>
+          <div class="text-[15px] font-medium text-board-700 mt-1">已跳过</div>
+        </div>
       </div>
     </section>
 
-    <!-- 身份列表 -->
-    <section class="card !p-0">
-      <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
-        <h2 class="panel-title">已登记身份</h2>
-        <span class="badge badge-info">{{ identities.length }} 个身份</span>
-        <span class="ml-auto text-xs text-gray-400" :title="stats.root">根目录：{{ stats.root || '—' }}</span>
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">匿名历史会话</h2>
+        <span class="panel-hint">停止或视频结束后自动保存；只含聚合统计，不含图像与姓名</span>
+        <button type="button" class="btn btn-line btn-sm ml-auto" :disabled="loading" @click="refresh">
+          {{ loading ? '读取中…' : '刷新' }}
+        </button>
+      </div>
+      <div v-if="loadError" class="mx-5 mt-4 rounded-panel border border-ochre-200 bg-ochre-50 px-4 py-3 text-[13px] text-ochre-700">
+        {{ loadError }}
+      </div>
+      <div class="panel-body overflow-x-auto">
+        <table v-if="sessions.length" class="w-full min-w-[760px] text-[13px]">
+          <thead>
+            <tr class="text-left text-[12px] text-ink-2 border-b border-line">
+              <th class="font-medium pb-3">开始时间</th>
+              <th class="font-medium pb-3">来源</th>
+              <th class="font-medium pb-3">处理帧</th>
+              <th class="font-medium pb-3">人数 中位 / 最大</th>
+              <th class="font-medium pb-3">临时轨迹</th>
+              <th class="font-medium pb-3">行为计数</th>
+              <th class="font-medium pb-3 text-right">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="s in sessions" :key="s.id" class="border-b border-line-soft last:border-0">
+              <td class="py-3 num">{{ formatTime(s.started_at) }}</td>
+              <td class="py-3">{{ sourceLabel(s.source) }}</td>
+              <td class="py-3 num">{{ s.frames }}</td>
+              <td class="py-3 num">{{ s.present?.median ?? 0 }} / {{ s.present?.max ?? 0 }}</td>
+              <td class="py-3 num">{{ s.present?.unique_tracks ?? 0 }}</td>
+              <td class="py-3 text-ink-2">{{ behaviorText(s.behaviors) }}</td>
+              <td class="py-3 text-right whitespace-nowrap">
+                <button type="button" class="btn btn-line btn-sm" @click="showDetail(s.id)">查看</button>
+                <button type="button" class="btn btn-line btn-sm ml-2" @click="removeSession(s.id)">删除</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div v-else-if="!loading" class="py-8 text-center text-[13px] text-ink-3">
+          暂无历史会话。启动真实视频后点击“停止”，或等待视频处理结束，即可在这里查看汇总。
+        </div>
       </div>
 
-      <!-- 表头 -->
-      <div class="tbl-row !py-2 bg-gray-50/70 text-xs text-gray-500 font-medium"
-           style="grid-template-columns:1fr 110px 110px 200px 100px">
-        <span>姓名</span><span>特征条数</span><span>维度</span><span>更新时间</span><span class="text-right">操作</span>
-      </div>
-
-      <div v-if="!identities.length" class="p-10 text-center text-sm text-gray-400">
-        人脸库为空。点击右上角「登记人脸」添加第一个身份。
-      </div>
-
-      <div v-for="p in identities" :key="p.name" class="tbl-row"
-           style="grid-template-columns:1fr 110px 110px 200px 100px">
-        <span class="flex items-center gap-3">
-          <span class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold text-white shrink-0"
-                style="background:linear-gradient(135deg,#38bdf8,#7c3aed)">{{ p.name.slice(0, 1) }}</span>
-          <span class="font-medium text-gray-800">{{ p.name }}</span>
-        </span>
-        <span class="num text-gray-600">{{ p.count }}</span>
-        <span>
-          <span class="badge badge-info">{{ p.dim ? p.dim + ' 维' : '—' }}</span>
-        </span>
-        <span class="num text-xs text-gray-500">{{ formatTime(p.updated) }}</span>
-        <span class="text-right">
-          <button class="text-xs text-error-600 hover:text-error-700 transition-colors disabled:opacity-50"
-                  :disabled="busy" @click="remove(p.name)">删除</button>
-        </span>
+      <div v-if="detail" class="border-t border-line px-5 py-5">
+        <div class="flex flex-wrap items-center gap-3">
+          <h3 class="text-[14px] font-semibold text-ink">会话 {{ detail.id }}</h3>
+          <span class="tag">{{ detail.backend }}</span>
+          <span class="text-[12px] text-ochre-700">专注度未标定，仅作算法输出展示</span>
+          <button type="button" class="btn btn-line btn-sm ml-auto" @click="detail = null">收起</button>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+          <div><div class="stat-label">处理帧数</div><div class="num mt-1">{{ detail.frames }}</div></div>
+          <div><div class="stat-label">处理速度</div><div class="num mt-1">{{ detail.processed_fps }} 帧/s</div></div>
+          <div><div class="stat-label">视频时间轴</div><div class="num mt-1">{{ detail.stream_time_s }} 秒</div></div>
+          <div><div class="stat-label">专注度样本</div><div class="num mt-1">{{ detail.attention?.samples ?? 0 }}</div></div>
+        </div>
+        <div class="mt-5 overflow-x-auto">
+          <table class="w-full min-w-[520px] text-[13px]">
+            <thead><tr class="text-left text-[12px] text-ink-2 border-b border-line">
+              <th class="font-medium pb-2">临时轨迹</th><th class="font-medium pb-2">观测帧数</th>
+              <th class="font-medium pb-2">平均专注度（未标定）</th>
+            </tr></thead>
+            <tbody><tr v-for="p in detail.attendance || []" :key="p.track_id" class="border-b border-line-soft last:border-0">
+              <td class="py-2.5 num">{{ p.track_id }}</td><td class="py-2.5 num">{{ p.frames }}</td>
+              <td class="py-2.5 num">{{ p.attention_avg }}</td>
+            </tr></tbody>
+          </table>
+        </div>
+        <p class="text-[12px] text-ink-3 mt-4">ID 只在当次会话内有效；不同会话中的 ID-01 不表示同一个人。</p>
       </div>
     </section>
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus, Refresh } from '@element-plus/icons-vue'
+import { onMounted, ref } from 'vue'
 import PageHeader from '../components/PageHeader.vue'
-import { getRoster, enrollFace, deleteIdentity } from '../api/api'
+import { store } from '../data/store'
+import { deleteSession, getSession, getSessions } from '../api/api'
 
-const identities = ref([])
-const stats = ref({})
-const busy = ref(false)
-const showEnroll = ref(false)
+const cards = [
+  { label: '匿名处理', value: '始终开启' },
+  { label: '学生身份库', value: '0 个身份' },
+  { label: '人脸身份照片', value: '不采集' },
+  { label: '临时轨迹范围', value: '当前视频' }
+]
+const rules = [
+  { title: '不识别“是谁”', text: '人体检测和姿态只回答“有多少人、在做什么”，匿名模式会跳过人脸身份识别。' },
+  { title: '不使用姓名', text: '看板、行为统计、告警与导出均使用 ID-01 等临时轨迹编号，不显示真实姓名。' },
+  { title: '不上传身份数据', text: '视频与模型在本机执行。公开样本仅用于功能验证，不作为真实学生画像。' },
+  { title: '指标边界可见', text: '当前仅三类行为；专注度阈值未标定，页面持续披露，不能用于处分或考核。' },
+  { title: '历史汇总可删除', text: '会话结束只保存人数、行为计数与 ID 级观测统计；不保存帧图像、骨架或身份特征，可在下方单独删除。' }
+]
 
-/* 登记表单 */
-const form = ref({ name: '', file: null })
-const photoInput = ref(null)
+const sessions = ref([])
+const detail = ref(null)
+const loading = ref(false)
+const loadError = ref('')
 
-const MODE_TEXT = { dlib: 'dlib 128 维', geometry: '几何描述子 136 维', none: '暂无特征' }
-
-const summary = computed(() => [
-  { label: '身份数', value: String(stats.value.identities ?? identities.value.length),
-    unit: ' 个', color: '#0284c7', hint: '人脸库中已登记的学生' },
-  { label: '特征总数', value: String(stats.value.encodings ?? 0),
-    unit: ' 条', color: '#16a34a', hint: '所有身份的特征向量累计条数' },
-  { label: '当前模式', value: MODE_TEXT[stats.value.mode] || '暂无特征',
-    unit: '', color: '#7c3aed', hint: `特征维度：${stats.value.dim || 0}` },
-  { label: '人脸库状态', value: stats.value.exists ? '已就绪' : '未创建',
-    unit: '', color: stats.value.exists ? '#16a34a' : '#d97706', hint: '根目录是否已存在' }
-])
-
-/** 加载人脸库 */
-async function reload () {
-  busy.value = true
+async function refresh () {
+  loading.value = true
+  loadError.value = ''
   try {
-    const { data } = await getRoster()
-    identities.value = (data && data.identities) || []
-    stats.value = (data && data.stats) || {}
+    const { data } = await getSessions()
+    sessions.value = data.sessions || []
   } catch (e) {
-    console.error('[facebank] 加载失败：' + e.message)
-    ElMessage.error('加载人脸库失败：' + e.message)
+    loadError.value = e.message
   } finally {
-    busy.value = false
+    loading.value = false
   }
 }
 
-onMounted(reload)
-
-/** 打开登记表单 */
-function openEnroll () {
-  form.value = { name: '', file: null }
-  if (photoInput.value) photoInput.value.value = ''
-  showEnroll.value = true
-}
-
-/** 提交登记 */
-async function submitEnroll () {
-  const name = (form.value.name || '').trim()
-  const file = photoInput.value && photoInput.value.files && photoInput.value.files[0]
-  if (!name) {
-    ElMessage.warning('请填写姓名')
-    return
-  }
-  if (!file) {
-    ElMessage.warning('请选择人脸照片')
-    return
-  }
-  busy.value = true
+async function showDetail (id) {
+  loadError.value = ''
   try {
-    const { data } = await enrollFace(name, file)
-    ElMessage.success(`已登记「${name}」，当前 ${data && data.count ? data.count : ''} 条特征`)
-    showEnroll.value = false
-    await reload()
+    const { data } = await getSession(id)
+    detail.value = data
   } catch (e) {
-    // 后端没装 face_recognition 时返回 501，这里把中文原因显示出来
-    console.error('[facebank] 登记失败：' + e.message)
-    ElMessage.error('登记失败：' + e.message)
-  } finally {
-    busy.value = false
+    loadError.value = e.message
   }
 }
 
-/** 删除身份 */
-async function remove (name) {
+async function removeSession (id) {
+  if (!window.confirm(`确定删除匿名会话 ${id} 的汇总记录吗？此操作不可撤销。`)) return
+  loadError.value = ''
   try {
-    await ElMessageBox.confirm(
-      `确定要删除「${name}」吗？该身份目录下的全部人脸特征都会被移除，且不可恢复。`,
-      '删除人脸身份',
-      { type: 'warning', confirmButtonText: '确认删除', cancelButtonText: '取消' }
-    )
+    await deleteSession(id)
+    if (detail.value?.id === id) detail.value = null
+    await refresh()
   } catch (e) {
-    return                            // 用户点了取消
-  }
-  busy.value = true
-  try {
-    await deleteIdentity(name)
-    ElMessage.success(`已删除「${name}」`)
-    await reload()
-  } catch (e) {
-    console.error('[facebank] 删除失败：' + e.message)
-    ElMessage.error('删除失败：' + e.message)
-  } finally {
-    busy.value = false
+    loadError.value = e.message
   }
 }
 
-/** 时间戳格式化 */
-function formatTime (ts) {
-  if (!ts) return '—'
-  const d = new Date(ts * 1000)
-  if (isNaN(d.getTime())) return '—'
-  const p = n => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`
+function formatTime (seconds) {
+  if (!seconds) return '—'
+  return new Date(seconds * 1000).toLocaleString('zh-CN', { hour12: false })
 }
+
+function sourceLabel (source) {
+  return { upload: '视频文件', camera: '摄像头', mock: '视频文件' }[source] || source || '—'
+}
+
+function behaviorText (behaviors) {
+  if (!behaviors?.length) return '—'
+  return behaviors.map(b => `${b.label} ${b.count}`).join('；')
+}
+
+onMounted(refresh)
 </script>

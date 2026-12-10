@@ -1,108 +1,93 @@
 <template>
-  <div class="space-y-6 animate-fade-in">
-    <PageHeader title="注意力分析" subtitle="专注度分布、四档等级构成与注意力分散事件追溯">
+  <div class="space-y-6">
+    <PageHeader title="注意力分析" subtitle="几何指标与分散事件追溯；当前阈值未完成本教室标定，不作为考核依据">
       <template #actions>
-        <select v-model="eventFilter" class="input-primary !w-auto !py-2 !text-[13px]">
+        <select v-model="eventFilter" class="field !w-auto">
           <option value="all">全部事件</option>
           <option value="gaze">视线偏移</option>
           <option value="low">持续低专注度</option>
         </select>
-        <button class="btn-outline !px-3.5 !py-2" @click="exportCsv">
-          <el-icon class="mr-1"><Download /></el-icon>导出事件
+        <button class="btn btn-line" @click="exportCsv">
+          <el-icon><Download /></el-icon>导出事件
         </button>
       </template>
     </PageHeader>
 
-    <!-- 指标卡 -->
-    <div class="grid gap-4 grid-cols-2 lg:grid-cols-4">
-      <div v-for="s in summary" :key="s.label" class="card !p-0">
-        <div class="p-5">
-          <div class="text-xs text-gray-400">{{ s.label }}</div>
-          <div class="mt-1 flex items-baseline gap-1">
-            <span class="text-2xl font-bold num" :style="{ color: s.color }">{{ s.value }}</span>
-            <span class="text-xs text-gray-400">{{ s.unit }}</span>
-          </div>
-          <div class="mt-2 text-[11px] text-gray-400">{{ s.hint }}</div>
-        </div>
+    <div class="stat-row grid-cols-2 lg:grid-cols-4">
+      <div v-for="s in summary" :key="s.label" class="stat">
+        <div class="stat-label">{{ s.label }}</div>
+        <div class="stat-value">{{ s.value }}<span class="stat-unit">{{ s.unit }}</span></div>
+        <div class="stat-note">{{ s.hint }}</div>
       </div>
     </div>
 
-    <div class="grid gap-6" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
-      <!-- 专注度分布直方图 -->
-      <section class="card !p-0">
-        <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
+    <div class="grid gap-6 lg:grid-cols-2">
+      <section class="panel">
+        <div class="panel-head">
           <h2 class="panel-title">专注度分布</h2>
-          <span class="ml-auto text-xs text-gray-400">按学生逐帧统计</span>
+          <span class="panel-hint">按学生逐帧统计 · 横轴为分值区间</span>
         </div>
-        <div class="p-6">
+        <div class="panel-body">
           <v-chart :option="histOption" autoresize style="height:260px" />
         </div>
       </section>
 
-      <!-- 四档等级占比 -->
-      <section class="card !p-0">
-        <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
+      <section class="panel">
+        <div class="panel-head">
           <h2 class="panel-title">专注度等级构成</h2>
-          <span class="ml-auto text-xs text-gray-400">优 / 良 / 中 / 差</span>
+          <span class="panel-hint">优 / 良 / 中 / 差</span>
         </div>
-        <div class="p-6">
+        <div class="panel-body">
           <v-chart :option="pieOption" autoresize style="height:260px" />
         </div>
       </section>
     </div>
 
-    <!-- 事件按人统计 -->
-    <section class="card !p-0">
-      <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
+    <section class="panel">
+      <div class="panel-head">
         <h2 class="panel-title">注意力分散高发对象</h2>
-        <span class="ml-auto text-xs text-gray-400">按事件累计次数排序</span>
+        <span class="panel-hint">按事件累计次数排序</span>
       </div>
-      <div class="p-6">
-        <div class="grid gap-3" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
-          <div v-for="p in topPersons" :key="p.name"
-               class="rounded-xl border border-gray-100 bg-gray-50/60 px-4 py-3">
-            <div class="flex items-center justify-between">
-              <span class="text-sm font-medium text-gray-800">{{ p.name }}</span>
-              <span class="badge badge-warning">{{ p.count }} 次</span>
-            </div>
-            <div class="mt-2 h-1.5 rounded-full bg-gray-200 overflow-hidden">
-              <span class="block h-full rounded-full bg-gradient-to-r from-amber-400 to-rose-400"
-                    :style="{ width: p.pct + '%' }"></span>
-            </div>
+      <div class="panel-body">
+        <p v-if="!topPersons.length" class="text-[13px] text-ink-3">当前会话没有记录到分散事件。</p>
+        <div v-else class="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+          <div v-for="p in topPersons" :key="p.name" class="grid items-center gap-3"
+               style="grid-template-columns:96px 1fr 56px">
+            <span class="num text-[13px] text-ink truncate">{{ p.name }}</span>
+            <span class="bar-track">
+              <span class="bar-fill" :style="{ width: p.pct + '%', background: CHART.alert }"></span>
+            </span>
+            <span class="text-right text-[12px] text-ink-2 num">{{ p.count }} 次</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 完整事件表 -->
-    <section class="card !p-0">
-      <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
+    <section class="panel">
+      <div class="panel-head">
         <h2 class="panel-title">注意力分散事件明细</h2>
-        <span class="badge badge-info">{{ filtered.length }} 条</span>
-        <span class="ml-auto text-xs text-gray-400">证据值：视线偏移为偏转角(°)，持续低专注度为专注度分值</span>
+        <span class="tag">{{ filtered.length }} 条</span>
+        <span class="panel-hint">证据值：视线偏移为偏转角（°），持续低专注度为专注度分值</span>
       </div>
 
-      <div v-if="!filtered.length" class="py-16 text-center">
-        <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-gray-100 flex items-center justify-center">
-          <el-icon class="text-2xl text-gray-300"><Select /></el-icon>
-        </div>
-        <div class="text-gray-400 text-sm">当前筛选条件下没有事件</div>
-        <div class="text-gray-300 text-xs mt-1">课堂秩序良好，继续保持</div>
+      <div v-if="!filtered.length" class="panel-body py-12 text-center">
+        <div class="text-[14px] text-ink-2">当前筛选条件下没有事件</div>
+        <div class="text-[12px] text-ink-3 mt-1">课堂秩序良好，继续保持</div>
       </div>
 
-      <div v-else>
-        <div class="tbl-row !py-2 bg-gray-50/70 text-xs text-gray-500 font-medium"
-             style="grid-template-columns:90px 1.2fr 150px 120px 1fr">
-          <span>时刻</span><span>目标</span><span>事件类型</span><span>证据值</span><span>说明</span>
-        </div>
-        <div v-for="(e, i) in filtered" :key="i" class="tbl-row"
-             style="grid-template-columns:90px 1.2fr 150px 120px 1fr">
-          <span class="font-mono text-xs text-gray-400">{{ e.t }}</span>
-          <span class="font-medium text-gray-800">{{ e.name }}
-            <span class="ml-2 font-mono text-xs text-gray-400">{{ e.id }}</span></span>
-          <span><span class="badge" :class="e.source === 'gaze' ? 'badge-warning' : 'badge-info'">{{ e.label }}</span></span>
-          <span class="font-mono text-xs text-gray-700">{{ e.value }}</span>
-          <span class="text-xs text-gray-500">{{ explain(e) }}</span>
+      <div v-else class="overflow-x-auto">
+        <div class="min-w-[760px]">
+          <div class="tbl-head" style="grid-template-columns:90px 1.2fr 150px 120px 1fr">
+            <span>时刻</span><span>目标</span><span>事件类型</span><span>证据值</span><span>说明</span>
+          </div>
+          <div v-for="(e, i) in filtered" :key="i" class="tbl-row"
+               style="grid-template-columns:90px 1.2fr 150px 120px 1fr">
+            <span class="num text-[12px] text-ink-2">{{ e.t }}</span>
+            <span class="num font-medium text-ink">{{ e.id }}</span>
+            <span><span class="tag" :class="e.source === 'gaze' ? 'tag-warn' : 'tag-alert'">{{ e.label }}</span></span>
+            <span class="num text-[12px] text-ink">{{ e.value }}</span>
+            <span class="text-[12px] text-ink-2">{{ explain(e) }}</span>
+          </div>
         </div>
       </div>
     </section>
@@ -115,7 +100,7 @@ import { Download } from '@element-plus/icons-vue'
 import { VChart } from '../echarts'
 import PageHeader from '../components/PageHeader.vue'
 import { store, avgAttention } from '../data/store'
-import { LEVELS } from '../data/mock'
+import { LEVELS, CHART } from '../data/constants'
 import { config } from '../data/config'
 
 const eventFilter = ref('all')
@@ -137,18 +122,14 @@ const summary = computed(() => {
     ? ps.filter(p => p.attention >= config.attentionGate).length / ps.length
     : 0
   return [
-    { label: '全班平均专注度', value: (avg * 100).toFixed(1), unit: ' 分',
-      color: LEVELS[lv].color, hint: `当前等级「${LEVELS[lv].name}」` },
-    { label: '视线偏移事件', value: gaze, unit: ' 次',
-      color: '#d97706', hint: '第一路判定：视线偏转角超门限' },
-    { label: '持续低专注度事件', value: low, unit: ' 次',
-      color: '#7c3aed', hint: '第二路判定：综合分连续低于门限' },
-    { label: '专注度达标率', value: (passRate * 100).toFixed(1), unit: '%',
-      color: '#0284c7', hint: `综合分 ≥ ${config.attentionGate} 的学生占比` }
+    { label: '全班平均专注度', value: (avg * 100).toFixed(1), unit: '分', hint: `当前等级「${LEVELS[lv].name}」` },
+    { label: '视线偏移事件', value: gaze, unit: '次', hint: '第一路判定：视线偏转角超门限' },
+    { label: '持续低专注度事件', value: low, unit: '次', hint: '第二路判定：综合分连续低于门限' },
+    { label: '专注度达标率', value: (passRate * 100).toFixed(1), unit: '%', hint: `综合分 ≥ ${config.attentionGate} 的学生占比` }
   ]
 })
 
-/** 直方图：按 0.1 分箱统计全班学生当前专注度 */
+/** 直方图：按 0.1 分箱统计全班学生当前专注度，柱色即该区间所属等级 */
 const histOption = computed(() => {
   const bins = new Array(10).fill(0)
   store.people.filter(p => p.present).forEach(p => {
@@ -157,29 +138,33 @@ const histOption = computed(() => {
   })
   const labels = bins.map((_, i) => `${(i * 0.1).toFixed(1)}`)
   return {
-    grid: { left: 46, right: 20, top: 24, bottom: 34 },
-    tooltip: { trigger: 'axis', formatter: p => `专注度 ${p[0].axisValue} ~ ${(Number(p[0].axisValue) + 0.1).toFixed(1)}<br/>${p[0].value} 人` },
+    grid: { left: 40, right: 16, top: 22, bottom: 30 },
+    tooltip: {
+      trigger: 'axis',
+      formatter: p => `专注度 ${p[0].axisValue} ~ ${(Number(p[0].axisValue) + 0.1).toFixed(1)}<br/>${p[0].value} 人`
+    },
     xAxis: {
       type: 'category', data: labels,
-      axisLabel: { color: '#94a3b8', fontSize: 10 },
-      axisLine: { lineStyle: { color: '#e2e8f0' } }
+      axisLabel: { color: CHART.ink3, fontSize: 11 },
+      axisLine: { lineStyle: { color: CHART.line } },
+      axisTick: { show: false }
     },
     yAxis: {
       type: 'value', name: '人数',
-      nameTextStyle: { color: '#94a3b8', fontSize: 11 },
-      axisLabel: { color: '#94a3b8', fontSize: 11 },
-      splitLine: { lineStyle: { color: '#f1f5f9' } }
+      nameTextStyle: { color: CHART.ink3, fontSize: 11 },
+      axisLabel: { color: CHART.ink3, fontSize: 11 },
+      splitLine: { lineStyle: { color: CHART.grid } }
     },
     series: [{
-      type: 'bar', barWidth: '68%',
+      type: 'bar', barWidth: '62%',
       data: bins.map((v, i) => ({
         value: v,
         itemStyle: {
-          borderRadius: [5, 5, 0, 0],
-          color: i >= 7 ? '#34d399' : i >= 4 ? '#38bdf8' : i >= 2 ? '#fbbf24' : '#fb7185'
+          borderRadius: [2, 2, 0, 0],
+          color: i >= 7 ? LEVELS[0].color : i >= 4 ? LEVELS[1].color : i >= 2 ? LEVELS[2].color : LEVELS[3].color
         }
       })),
-      label: { show: true, position: 'top', fontSize: 10, color: '#94a3b8' }
+      label: { show: true, position: 'top', fontSize: 11, color: CHART.ink3 }
     }]
   }
 })
@@ -193,12 +178,12 @@ const pieOption = computed(() => {
   })
   return {
     tooltip: { trigger: 'item', formatter: '{b}：{c} 人（{d}%）' },
-    legend: { bottom: 0, textStyle: { fontSize: 11 } },
+    legend: { bottom: 0, textStyle: { fontSize: 12, color: CHART.ink2 }, itemWidth: 10, itemHeight: 10 },
     color: LEVELS.map(l => l.color),
     series: [{
-      type: 'pie', radius: ['46%', '70%'], center: ['50%', '44%'],
+      type: 'pie', radius: ['48%', '72%'], center: ['50%', '44%'],
       avoidLabelOverlap: true,
-      itemStyle: { borderRadius: 6, borderColor: '#fff', borderWidth: 2 },
+      itemStyle: { borderColor: '#FFFFFF', borderWidth: 2 },
       label: { show: false },
       data: LEVELS.map((l, i) => ({ name: l.name, value: c[i] }))
     }]
@@ -207,7 +192,7 @@ const pieOption = computed(() => {
 
 const topPersons = computed(() => {
   const m = {}
-  ;(store.events || []).forEach(e => { m[e.name] = (m[e.name] || 0) + 1 })
+  ;(store.events || []).forEach(e => { m[e.id] = (m[e.id] || 0) + 1 })
   const arr = Object.entries(m).map(([name, count]) => ({ name, count }))
   const max = Math.max(1, ...arr.map(a => a.count))
   return arr.sort((a, b) => b.count - a.count).slice(0, 8)
@@ -215,8 +200,8 @@ const topPersons = computed(() => {
 })
 
 function exportCsv () {
-  const head = '时刻,姓名,目标ID,事件类型,证据值\n'
-  const rows = filtered.value.map(e => [e.t, e.name, e.id, e.label, e.value].join(',')).join('\n')
+  const head = '时刻,临时轨迹,事件类型,证据值\n'
+  const rows = filtered.value.map(e => [e.t, e.id, e.label, e.value].join(',')).join('\n')
   const blob = new Blob(['﻿' + head + rows], { type: 'text/csv;charset=utf-8' })
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)

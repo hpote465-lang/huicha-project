@@ -12,6 +12,11 @@
  */
 import axios from 'axios'
 
+export function wsUrl (path = '/ws') {
+  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
+  return `${protocol}//${window.location.host}${path}`
+}
+
 const http = axios.create({
   baseURL: '',
   timeout: 20000,
@@ -210,6 +215,21 @@ export function getBehaviors () {
   return wrap(http.get('/api/behaviors'), '获取行为统计失败')
 }
 
+/** 已结束的匿名会话列表（仅聚合统计） */
+export function getSessions () {
+  return wrap(http.get('/api/sessions'), '获取历史会话失败')
+}
+
+/** 单个匿名会话详情 */
+export function getSession (id) {
+  return wrap(http.get('/api/sessions/' + encodeURIComponent(id)), '获取会话详情失败')
+}
+
+/** 删除一份匿名会话汇总 */
+export function deleteSession (id) {
+  return wrap(http.delete('/api/sessions/' + encodeURIComponent(id)), '删除历史会话失败')
+}
+
 /**
  * 下载 CSV（二进制 Blob）
  * @param {string} url  '/api/report.csv' | '/api/export.csv'
@@ -260,6 +280,9 @@ export const api = {
   getReport,
   getAttendance,
   getBehaviors,
+  getSessions,
+  getSession,
+  deleteSession,
   downloadCsv,
   saveBlob,
   saveCsvText

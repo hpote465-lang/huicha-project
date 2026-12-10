@@ -1,48 +1,60 @@
 # ============================================================
-# 慧察后端依赖
+# 慧察 · 匿名课堂行为分析系统 —— Python 依赖
 #
-# ★ 两条依赖线，要分开装：
-#   ① 演示服务（server.py / huicha.cli demo）
-#      fastapi + uvicorn + numpy + opencv + PyYAML
-#   ② 数据脚本与训练（scripts/*.py）
-#      numpy + opencv + PyYAML + scikit-learn + scipy + Pillow
-#   本机上①装在 D:\ETest5\Python38\python.exe，②装在 D:\yolo_env\Scripts\python.exe
-#   —— 因为 pip 走不通代理，两个环境的依赖集合合不到一起。
+# 主链路是真实 ONNX 推理，不是 Mock：
+#   YOLOX-tiny HumanArt + RTMW-DW-L-M（rtmlib + onnxruntime，CPU/FP32）
+# 真实模型加载失败会直接报错，不能靠降级 Mock 隐藏缺依赖。
 #
-# ★ 版本不要钉死 numpy==1.26.x：
-#   本机实际是 numpy 2.4.6，且 common/geometry.py 已按 numpy 2 的行为处理
-#   （decomposeProjectionMatrix 的 euler 是 (3,1)，必须 ravel 后再取标量）。
+# 本机两个环境（2026-12-08 实测）：
+#   服务端/数据姿态准备：D:\ETest5\Python38\python.exe
+#     fastapi 0.124.4 / uvicorn 0.33.0 / rtmlib 0.0.15 / onnxruntime 1.19.2
+#     numpy 1.24.4 / opencv-python 5.1.0.95 / pytest 7.4.4 / httpx 0.28.1
+#   训练/离线分析：D:\yolo_env\Scripts\python.exe
+#     numpy 2.4.6 / opencv-python 5.0.0.93 / scikit-learn 1.9.1 / torch 2.13.0
+#   本机 pip 走代理受限，所以两条依赖线分别安装；不要把两套环境混用。
+#
+# 新机器最小服务安装：
+#   python -m pip install fastapi "uvicorn[standard]" numpy opencv-python PyYAML rtmlib onnxruntime
+# 训练与数据脚本再安装：
+#   python -m pip install scipy scikit-learn Pillow requests
+# 自动化测试（服务端环境）：
+#   python -m pip install pytest httpx
 # ============================================================
 
-# ---- ① 演示服务 ----
+# ---- 在线服务 ----
 fastapi>=0.104
 uvicorn[standard]>=0.24
-# multipart 由 server.py 自己用标准库 cgi 解析，不依赖 python-multipart
-# （FastAPI 的 File()/Form() 在注册路由时就要它，缺了整个服务起不来）
 
-# ---- ② 共同依赖 ----
+# ---- 真实感知主链路（硬依赖）----
+rtmlib>=0.0.15
+onnxruntime>=1.17
+
+# ---- 共同依赖 ----
+# 不要钉死 numpy==1.26.x；两个已验证环境分别使用 1.24.4 与 2.4.6。
 numpy>=1.24
 opencv-python>=4.9
 PyYAML>=6.0
 
-# ---- ② 数据脚本 / 训练 / 评测 ----
+# ---- 数据脚本 / 训练 / 评测 ----
 scipy>=1.11
 scikit-learn>=1.3
 Pillow>=10.0
+requests>=2.31
+
+# ---- 自动化测试 ----
+pytest>=7.4
+httpx>=0.24
+
+# multipart 由 server.py 自己解析；FastAPI 路由不声明 File()/Form()，
+# 因而不强制依赖 python-multipart。
 
 # ============================================================
-# 可选：真模型与边缘部署（按需装，装不上时后端自动降级并打印原因）
+# 可选部署后端（当前未验证，不属于默认安装）
 # ============================================================
-# torch>=2.1                    # PyTorch 推理后端
-# mmengine>=0.10                # MMPose 1.x
-# mmcv>=2.1
-# mmdet>=3.3
-# mmpose>=1.3                   # RTMPose Halpe-136
-# onnxruntime-gpu>=1.17         # ONNX 推理后端
+# torch>=2.1                    # PyTorch 推理/训练
+# onnxruntime-gpu>=1.17         # 替代 onnxruntime；需匹配 CUDA/cuDNN
 # onnx>=1.15
-# tensorrt>=10.0                # TensorRT 推理后端（需配 CUDA）
-# pycuda                       # TensorRT 的显存管理
-# face-recognition>=1.3         # 人脸识别（人脸库登记时需要）
-# dlib>=19.24
-# silent-face-anti-spoofing     # 活体检测（MiniFASNet）
-# requests                      # 联调脚本上传视频用
+# tensorrt>=10.0                # 需要 CUDA；尚无 engine 实测
+# pycuda                        # TensorRT 显存管理
+#
+# 人脸识别/活体检测依赖不再列入：系统按匿名口径运行，身份功能由 403 门禁关闭。

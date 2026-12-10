@@ -118,12 +118,12 @@ class Person:
     expression: int = 0
     behavior: int = 0
     present: bool = True
+    bbox: List[float] = field(default_factory=list)  # detector xyxy, anonymous numeric target only
 
     def to_dict(self) -> Dict[str, Any]:
         return {
             'idx': self.idx,
             'track_id': self.track_id,
-            'name': self.name,
             'kp136': self.kp136,
             'attention': round(float(self.attention), 4),
             'pitch': round(float(self.pitch), 2),
@@ -131,6 +131,7 @@ class Person:
             'expression': int(self.expression),
             'behavior': int(self.behavior),
             'present': bool(self.present),
+            'bbox': [round(float(v), 2) for v in self.bbox],
         }
 
 
@@ -153,7 +154,6 @@ class DispersionEvent:
             'event_id': self.event_id,
             'track_id': self.track_id,
             't': self.t,
-            'name': self.name,
             'source': self.source,
             'label': self.label,
             'value': self.value,

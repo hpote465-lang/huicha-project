@@ -1,0 +1,5 @@
+# 隐私与数据边界：匿名模式不运行身份识别，不保存人脸身份。
+anonymous: true
+identity_store: false
+face_image_retention: false
+track_scope: current_video_only

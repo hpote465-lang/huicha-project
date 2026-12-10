@@ -1,11 +1,11 @@
 <template>
-  <div class="flex flex-wrap items-end gap-4">
-    <div>
-      <h1 class="text-3xl font-bold text-gray-900">{{ title }}</h1>
-      <p class="text-sm text-gray-500 mt-1">{{ subtitle }}</p>
+  <div class="flex flex-wrap items-end gap-4 pb-4 border-b border-line">
+    <div class="min-w-0">
+      <h1 class="font-kai text-[28px] leading-tight text-ink">{{ title }}</h1>
+      <p v-if="subtitle" class="text-[13px] text-ink-2 mt-1.5 max-w-[72ch]">{{ subtitle }}</p>
     </div>
     <div class="flex-1"></div>
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-2">
       <slot name="actions" />
     </div>
   </div>

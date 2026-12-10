@@ -556,6 +556,13 @@ def create_backend(kind: Optional[str] = None) -> KeypointBackend:
     kind = kind or cfg_get('keypoint', 'model', 'mock')
     if kind == 'mock':
         return MockKeypointBackend()
+    if kind == 'rtmw_onnx':
+        from .rtmw import RTMWKeypointBackend
+        return RTMWKeypointBackend({
+            'device': cfg_get('keypoint', 'device', 'cpu'),
+            'min_kp_score': cfg_get('keypoint', 'min_kp_score', 0.25),
+            'rtmw': cfg_get('keypoint', 'rtmw', {}),
+        })
     backend = MMPoseKeypointBackend()
     if backend.available:
         return backend

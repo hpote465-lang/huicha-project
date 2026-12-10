@@ -1,14 +1,13 @@
-# ============================================================
-# 关键点检测配置
-# ============================================================
+# 真实在线感知：YOLOX 人体检测 + RTMW-133 姿态 → 项目自定义 136 点
+# 首次启动自动下载 ONNX 到本机 rtmlib 缓存；真实后端失败时直接报错，不回退 Mock。
+model: rtmw_onnx
+device: cpu
+min_kp_score: 0.25
 
-model: mock                 # rtmpose-m | rtmpose-l | mediapipe | mock
-                           # ★ 正式实验必须改为真实模型；
-                           #   mock 是仿真后端，输出为合成数据，不可用于实验结论
-weights: weights/rtmpose-m_136.pth
-device: cuda
-short_side: 640            # ★ 总方案约定：检测框先放大到短边 640 再送模型（针对小目标）
-conf_threshold: 0.3        # 低于此置信度的关键点不参与下游统计
-
-# 可见性判断：关键点落在别人检测框内即判为遮挡并剔除
-visibility_check: true
+rtmw:
+  detector_model: "https://download.openmmlab.com/mmpose/v1/projects/rtmposev1/onnx_sdk/yolox_tiny_8xb8-300e_humanart-6f3252f9.zip"
+  pose_model: "https://download.openmmlab.com/mmpose/v1/projects/rtmw/onnx_sdk/rtmw-dw-l-m_simcc-cocktail14_270e-256x192_20231122.zip"
+  det_input_size: [416, 416]
+  pose_input_size: [192, 256]
+  det_score_thr: 0.4
+  max_persons: 12

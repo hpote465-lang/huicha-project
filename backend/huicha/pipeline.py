@@ -56,7 +56,8 @@ class Pipeline:
         self.behavior = BehaviorClassifier()
         self.state = StateHub()
         self.dispersion = DispersionDetector(state=self.state)
-        self.face = FaceIdentifier()
+        self.anonymous = bool(cfg_get('privacy', 'anonymous', True))
+        self.face = None if self.anonymous else FaceIdentifier()
         self.seatmask = SeatMasker(
             cfg_get('seatmask', 'map', 'configs/seatmap.png'),
             bool(cfg_get('seatmask', 'enabled', False)))
@@ -84,6 +85,9 @@ class Pipeline:
         self.attendance: Dict[str, int] = {}
         self.attendance_names: Dict[str, str] = {}
         self.attendance_att: Dict[str, float] = {}
+        self._assess_cache: Dict[str, tuple] = {}
+        self.stream_time = 0.0
+        self.last_frame = None
         # ★ 固定帧间隔：处理离线视频时必须用视频的帧间隔，
         #   不能用处理耗时 —— 否则「持续 6 秒」的判定永远攒不够。
         #   实时摄像头场景下置 None，走真实墙钟。
@@ -109,6 +113,7 @@ class Pipeline:
         else:
             dt = max(0.0, ts - self.prev_ts)
         self.prev_ts = ts
+        self.stream_time += dt
         self.frame_id += 1
 
         h, w = frame.shape[:2] if frame is not None else (720, 1280)
@@ -116,8 +121,9 @@ class Pipeline:
         # ① 关键点
         kp_batch = self.backend.infer(frame)
 
-        # ② 跟踪
+        # ② 跟踪（检测框保留在真实后端，用于前端原图叠加）
         track_ids = self.tracker.update(kp_batch)
+        det_bboxes = getattr(self.backend, 'last_bboxes', [])
 
         people: List[Person] = []
         alive_ids: List[str] = []
@@ -127,22 +133,24 @@ class Pipeline:
             tid = f'ID-{int(track_ids[i]):02d}' if i < len(track_ids) else f'ID-{i + 1:02d}'
             alive_ids.append(tid)
 
-            # 姓名（低频做）
-            name = 'unknown'
-            if self._tick_interval(self.int_identity):
+            # 匿名模式完全跳过身份识别；track_id 只用于当前视频的临时跟踪。
+            name = '匿名'
+            if not self.anonymous and self._tick_interval(self.int_identity):
                 name, _ = self.face.identify(kp, track_id=tid, track_index=i)
-            else:
-                # 非识别帧沿用该 ID 上次识别出的姓名
+            elif not self.anonymous:
                 name = self.attendance_names.get(tid, 'unknown')
+
+            bbox = (np.asarray(det_bboxes[i], dtype=float).tolist()
+                    if i < len(det_bboxes) else self._bbox(kp))
 
             p = Person(
                 idx=i, track_id=tid, name=name,
                 kp136=np.asarray(kp, dtype=float).tolist(),
                 attention=0.0, pitch=0.0, gaze=0.0,
-                expression=0, behavior=0, present=True,
+                expression=0, behavior=0, present=True, bbox=bbox,
             )
 
-            # ③ 姿态 + 专注度（隔帧）
+            # ③ 姿态 + 专注度（隔帧；未计算的帧沿用同一匿名轨迹的上次值）
             if self._tick_interval(self.int_assess):
                 gaze_info = self.pose.solve_gaze(kp, w, h)
                 if gaze_info:
@@ -154,6 +162,9 @@ class Pipeline:
                         if att:
                             p.attention = float(att.score)
                             p.expression = int(att.expression)
+                self._assess_cache[tid] = (p.attention, p.pitch, p.gaze, p.expression)
+            elif tid in self._assess_cache:
+                p.attention, p.pitch, p.gaze, p.expression = self._assess_cache[tid]
 
             # ④ 行为分类
             br = self.behavior.predict(kp)
@@ -169,7 +180,7 @@ class Pipeline:
 
             # 出勤统计：以 track_id 为主键
             self.attendance[tid] = self.attendance.get(tid, 0) + 1
-            if name != 'unknown':
+            if not self.anonymous and name != 'unknown':
                 self.attendance_names[tid] = name
             self.attendance_att[tid] = self.attendance_att.get(tid, 0.0) + p.attention
 
@@ -183,7 +194,7 @@ class Pipeline:
             avg = sum(p.attention for p in people) / len(people)
         else:
             avg = 0.0
-        self.history.append({'t': round(self.frame_id / 15.0, 2), 'v': round(avg, 4)})
+        self.history.append({'t': round(self.stream_time, 2), 'v': round(avg, 4)})
         if len(self.history) > 120:
             self.history = self.history[-120:]
 
@@ -221,12 +232,14 @@ class Pipeline:
         """
         self._fixed_dt = None if dt is None else float(dt)
 
-    def run_video(self, path: str, max_frames: int = 0) -> Iterator[FrameResult]:
+    def run_video(self, path: str, max_frames: int = 0,
+                  frame_stride: int = 1) -> Iterator[FrameResult]:
         """
         逐帧处理视频，产出结果流。
 
         :param path:       视频路径
-        :param max_frames: 最多处理多少帧（0 = 全部）
+        :param max_frames: 最多处理多少帧（0 = 全部采样帧）
+        :param frame_stride: 视频抽帧间隔；时间轴仍按原视频真实时长推进
         """
         import cv2
         cap = cv2.VideoCapture(path)
@@ -237,13 +250,20 @@ class Pipeline:
         if fps <= 0 or fps > 240:
             fps = 25.0
         prev_dt = self._fixed_dt
-        self._fixed_dt = 1.0 / fps
+        self._fixed_dt = frame_stride / fps
         n = 0
+        source_index = 0
+        frame_stride = max(1, int(frame_stride))
         try:
             while True:
                 ok, frame = cap.read()
                 if not ok:
                     break
+                if source_index % frame_stride:
+                    source_index += 1
+                    continue
+                source_index += 1
+                self.last_frame = frame
                 yield self.process_frame(frame)
                 n += 1
                 if max_frames and n >= max_frames:
@@ -267,22 +287,17 @@ class Pipeline:
         self.attendance = {}
         self.attendance_names = {}
         self.attendance_att = {}
+        self._assess_cache = {}
+        self.stream_time = 0.0
         self._fixed_dt = None
 
     def attendance_rows(self) -> List[Dict[str, Any]]:
-        """
-        出勤明细（给 /api/attendance 用）。
-
-        每行一个人：track_id、姓名、被观测帧数、平均专注度。
-        ★ 姓名取自该 ID 最近一次成功识别；从未识别出姓名的 ID 记为 unknown，
-          但依然计入「在场人数」——否则未识别的人会凭空消失。
-        """
+        """匿名出勤明细：临时轨迹、观测帧数和未标定专注度，不输出姓名。"""
         rows: List[Dict[str, Any]] = []
         for tid, frames in self.attendance.items():
             att_sum = self.attendance_att.get(tid, 0.0)
             rows.append({
                 'track_id': tid,
-                'name': self.attendance_names.get(tid, 'unknown'),
                 'frames': int(frames),
                 'attention_avg': round(att_sum / max(1, frames), 4),
                 'present': True,
@@ -298,8 +313,8 @@ class Pipeline:
             'present': len(self.attendance),
             'backend': self.backend.name,
             'behavior_ready': self.behavior.ready,
-            'liveness_enabled': self.face.liveness_enabled,
-            'face_mode': self.face.mode,
-            'face_bank_error': self.face.bank_error,
+            'liveness_enabled': bool(self.face and self.face.liveness_enabled),
+            'face_mode': 'disabled' if self.anonymous else self.face.mode,
+            'face_bank_error': '' if self.anonymous else self.face.bank_error,
             'events': len(self.events),
         }

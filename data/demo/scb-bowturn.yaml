@@ -1,0 +1,8 @@
+train: /root/SCB_BowTurnHead_20250509/images/train
+val: /root/SCB_BowTurnHead_20250509/images/val
+
+# number of classes
+nc: 2
+
+# class names
+names: ['BowHead','TurnHead']

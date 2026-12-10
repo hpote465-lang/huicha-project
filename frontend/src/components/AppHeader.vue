@@ -1,116 +1,82 @@
 <template>
-  <header class="nav-bar">
-    <div class="max-w-[1600px] mx-auto px-6 h-16 flex items-center gap-8">
-      <router-link to="/" class="flex items-center gap-3 shrink-0">
-        <span class="w-9 h-9 rounded-xl flex items-center justify-center font-black text-lg text-white"
-              style="background:linear-gradient(135deg,#0284c7,#7c3aed);box-shadow:0 4px 16px rgba(2,132,199,.35)">慧</span>
-        <span class="text-lg font-extrabold tracking-widest">慧　察</span>
+  <header class="sticky top-0 z-30 bg-board-700 text-[#F2F4EE] border-b border-board-900">
+    <div class="max-w-[1600px] mx-auto h-14 px-5 flex items-center gap-5">
+      <router-link to="/" class="flex items-center gap-2.5 shrink-0">
+        <span class="w-7 h-7 rounded-[4px] bg-[#F2F4EE] text-board-800 font-kai text-[17px] leading-none flex items-center justify-center">慧</span>
+        <span class="font-kai text-[20px] leading-none tracking-[.18em]">慧察</span>
       </router-link>
 
-      <nav class="flex items-center gap-1">
+      <nav class="hidden lg:flex items-center h-full">
         <router-link v-for="r in navRoutes" :key="r.path" :to="r.path"
-                     class="nav-item" active-class="active">{{ r.meta.title }}</router-link>
+                     class="h-full inline-flex items-center px-3 text-[13px] border-b-2 transition-colors"
+                     :class="route.path === r.path
+                       ? 'text-white border-[#F2F4EE]'
+                       : 'text-[#F2F4EE]/70 border-transparent hover:text-white'">
+          {{ r.meta.title }}
+        </router-link>
       </nav>
 
-      <div class="flex-1"></div>
+      <div class="ml-auto flex items-center gap-2">
+        <span class="hidden sm:inline-flex items-center gap-1.5 mr-2 text-[12px] text-[#F2F4EE]/80">
+          <i class="live-dot" :class="store.backendOnline ? (store.running ? 'bg-[#E7CE94]' : 'bg-[#8FB5A0]') : 'bg-cinnabar-500'"></i>
+          {{ store.backendOnline ? (store.running ? '分析中' : '后端已连接') : '后端未连接' }}
+        </span>
 
-      <div class="flex items-center gap-3">
-        <span class="hidden md:inline-flex items-center gap-2 text-xs text-white/70">
-          <span class="w-2 h-2 rounded-full" :class="statusDot"></span>
-          {{ statusText }}
-        </span>
-        <span class="hidden lg:inline-flex items-center gap-1.5 text-xs text-white/70 num">
-          <span class="text-white/50">帧率</span>{{ store.fps.toFixed(1) }} FPS
-        </span>
-        <span class="hidden lg:inline-flex items-center gap-1.5 text-xs text-white/70 num">
-          <span class="text-white/50">在场</span>{{ store.present }} 人
-        </span>
-        <span v-if="demoMode"
-              class="hidden sm:inline-flex items-center px-2 py-1 rounded-full text-[11px]
-                     font-medium bg-amber-400/20 text-amber-200 border border-amber-300/30">
-          后端未连接，使用演示数据
-        </span>
-        <button class="px-4 py-1.5 text-sm font-medium rounded-lg transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-                :class="store.running ? 'bg-white/15 text-white' : 'bg-primary-500 text-white hover:bg-primary-400'"
-                :disabled="busy"
-                @click="toggle">
-          {{ busy ? '处理中…' : (store.running ? '停止分析' : '开始分析') }}
+        <input ref="fileInput" type="file" accept="video/mp4,video/avi,video/x-msvideo" class="hidden" @change="onUpload" />
+        <button class="btn btn-sm border border-white/25 text-[#F2F4EE] hover:bg-white/10" :disabled="busy" @click="fileInput.click()">
+          上传视频
         </button>
+        <button v-if="store.running" class="btn btn-sm border border-white/25 text-[#F2F4EE] hover:bg-white/10" :disabled="busy" @click="stop">
+          停止
+        </button>
+        <button v-else class="btn btn-sm bg-[#F2F4EE] text-board-800 hover:bg-white" :disabled="busy || !store.backendOnline" @click="start">
+          {{ busy ? '处理中…' : '启动真实视频' }}
+        </button>
+        <router-link to="/settings" title="系统设置"
+                     class="w-8 h-8 rounded-ctl inline-flex items-center justify-center text-[#F2F4EE]/75 hover:text-white hover:bg-white/10">
+          <el-icon><Setting /></el-icon>
+        </router-link>
       </div>
     </div>
+
+    <nav class="lg:hidden flex items-center gap-1 px-5 h-10 border-t border-white/10 overflow-x-auto scrollbar-hide">
+      <router-link v-for="r in navRoutes" :key="r.path" :to="r.path"
+                   class="px-2.5 py-1 rounded-[3px] text-[12px] whitespace-nowrap"
+                   :class="route.path === r.path ? 'bg-white/15 text-white' : 'text-[#F2F4EE]/70'">
+        {{ r.meta.title }}
+      </router-link>
+    </nav>
   </header>
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { ElMessage } from 'element-plus'
-import {
-  store, connectWS, startMock, stopMock,
-  startAnalysis, stopAnalysis, pingBackend, syncConfig
-} from '../data/store'
+import { onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import { navRoutes } from '../router'
+import { ElMessage } from 'element-plus'
+import { Setting } from '@element-plus/icons-vue'
+import { store, startHealthPolling, startRealVideo, stopAnalysis } from '../data/store'
+import { uploadVideo } from '../api/api'
 
-let dispose = null
+const route = useRoute()
+const fileInput = ref(null)
 const busy = ref(false)
+onMounted(startHealthPolling)
 
-/* ---- 连接状态：WS 连上 = 真数据；REST 可达 = 后端在线 ---- */
-const statusDot = computed(() =>
-  store.connected ? 'bg-green-400' : (store.backendOnline ? 'bg-green-400' : 'bg-gray-400'))
-
-const statusText = computed(() => {
-  if (store.connected) return '后端已连接'
-  if (store.backendOnline) return '后端已连接'
-  return '演示模式'
-})
-
-/** 后端不可达 → 提示「使用演示数据」 */
-const demoMode = computed(() => !store.connected && !store.backendOnline)
-
-onMounted(async () => {
-  dispose = connectWS()
-  // 先探活：后端在线就不起本地 mock，避免两路数据打架
-  const online = await pingBackend()
-  if (online) {
-    await syncConfig()
-  } else {
-    // 后端不可达 → 降级为本地演示数据
-    startMock()
-  }
-})
-onUnmounted(() => {
-  stopMock()
-  if (dispose) dispose()
-})
-
-/**
- * 开始 / 停止分析。
- * 优先走后端；后端不可达时降级为本地 mock，并提示用户。
- */
-async function toggle () {
-  if (busy.value) return
+async function start () {
   busy.value = true
-  try {
-    if (store.running) {
-      const ok = await stopAnalysis()
-      if (ok) {
-        ElMessage.success('已停止分析')
-      } else {
-        // 后端不可达 → 本地停
-        stopMock()
-        ElMessage.warning('后端未连接，已切换为本地演示模式')
-      }
-    } else {
-      const ok = await startAnalysis({ source: store.source })
-      if (ok) {
-        ElMessage.success('已开始分析（后端实时数据）')
-      } else {
-        // 降级：本地 mock
-        startMock()
-        ElMessage.warning('后端未连接，使用演示数据')
-      }
-    }
-  } finally {
-    busy.value = false
-  }
+  try { await startRealVideo(); ElMessage.success('真实课堂视频已启动') }
+  catch (e) { ElMessage.error(e.message) } finally { busy.value = false }
+}
+async function stop () {
+  busy.value = true
+  try { await stopAnalysis() } catch (e) { ElMessage.error(e.message) } finally { busy.value = false }
+}
+async function onUpload (event) {
+  const file = event.target.files && event.target.files[0]
+  if (!file) return
+  busy.value = true
+  try { await uploadVideo(file); store.running = true; ElMessage.success('视频已上传，真实分析已启动') }
+  catch (e) { ElMessage.error(e.message) } finally { busy.value = false; event.target.value = '' }
 }
 </script>

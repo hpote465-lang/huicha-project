@@ -1,56 +1,70 @@
 /** @type {import('tailwindcss').Config} */
-/* 色板与阴影体系沿用 mxre.cn，保证慧察与团队既有项目视觉统一 */
+/* 慧察视觉体系：黑板绿 + 粉笔白 + 朱砂红。primary/success/warning/error 全部映射到这套语义色。 */
 export default {
   content: ['./index.html', './src/**/*.{vue,js,ts,jsx,tsx}'],
   theme: {
     extend: {
       colors: {
-        primary: {
-          50: '#f0f9ff', 100: '#e0f2fe', 200: '#bae6fd', 300: '#7dd3fc',
-          400: '#38bdf8', 500: '#0ea5e9', 600: '#0284c7', 700: '#0369a1',
-          800: '#075985', 900: '#0c4a6e'
+        paper: '#F5F6F2',
+        panel: '#FFFFFF',
+        ink: {
+          DEFAULT: '#15211C',
+          2: '#5A6B63',
+          3: '#8A978F'
         },
-        secondary: {
-          50: '#fdf4ff', 100: '#fae8ff', 200: '#f5d0fe', 300: '#f0abfc',
-          400: '#e879f9', 500: '#d946ef', 600: '#c026d3', 700: '#a21caf',
-          800: '#86198f', 900: '#701a75'
+        line: {
+          DEFAULT: '#DDE3DC',
+          soft: '#EDF1EC'
+        },
+        board: {
+          50: '#EEF4F0', 100: '#DCE9E1', 200: '#B9D2C4', 300: '#8FB5A0',
+          400: '#5E9579', 500: '#3B7A5F', 600: '#2A6350', 700: '#1F4A3C',
+          800: '#183A2F', 900: '#102821'
+        },
+        cinnabar: {
+          50: '#FBEEEA', 100: '#F6D9D1', 200: '#EDB7AA',
+          500: '#C8452C', 600: '#AD3A24', 700: '#8E2F1D'
+        },
+        ochre: {
+          50: '#FAF3E3', 100: '#F3E4C0', 200: '#E7CE94',
+          500: '#B8862B', 600: '#996F20', 700: '#7A5818'
+        },
+        inkblue: {
+          50: '#EDF2F7', 100: '#D8E3EE',
+          500: '#2F5D8A', 600: '#254B70'
+        },
+        primary: {
+          50: '#EEF4F0', 100: '#DCE9E1', 200: '#B9D2C4', 300: '#8FB5A0',
+          400: '#5E9579', 500: '#3B7A5F', 600: '#2A6350', 700: '#1F4A3C',
+          800: '#183A2F', 900: '#102821'
         },
         success: {
-          50: '#f0fdf4', 100: '#dcfce7', 200: '#bbf7d0', 300: '#86efac',
-          400: '#4ade80', 500: '#22c55e', 600: '#16a34a', 700: '#15803d',
-          800: '#166534', 900: '#14532d'
+          50: '#EEF4F0', 100: '#DCE9E1', 200: '#B9D2C4', 300: '#8FB5A0',
+          400: '#5E9579', 500: '#3B7A5F', 600: '#2A6350', 700: '#1F4A3C',
+          800: '#183A2F', 900: '#102821'
         },
         warning: {
-          50: '#fffbeb', 100: '#fef3c7', 200: '#fde68a', 300: '#fcd34d',
-          400: '#fbbf24', 500: '#f59e0b', 600: '#d97706', 700: '#b45309',
-          800: '#92400e', 900: '#78350f'
+          50: '#FAF3E3', 100: '#F3E4C0', 200: '#E7CE94', 300: '#D8B45F',
+          400: '#C69A3D', 500: '#B8862B', 600: '#996F20', 700: '#7A5818',
+          800: '#5E4312', 900: '#45310D'
         },
         error: {
-          50: '#fef2f2', 100: '#fee2e2', 200: '#fecaca', 300: '#fca5a5',
-          400: '#f87171', 500: '#ef4444', 600: '#dc2626', 700: '#b91c1c',
-          800: '#991b1b', 900: '#7f1d1d'
+          50: '#FBEEEA', 100: '#F6D9D1', 200: '#EDB7AA', 300: '#E08E7C',
+          400: '#D4664E', 500: '#C8452C', 600: '#AD3A24', 700: '#8E2F1D',
+          800: '#6E2416', 900: '#521B10'
         },
-        /* 专注度四档语义色 */
-        lv0: '#22c55e', lv1: '#0ea5e9', lv2: '#f59e0b', lv3: '#ef4444'
+        /* 专注度四档：绿 → 橄榄 → 赭 → 朱砂 */
+        lv0: '#2A7A5C', lv1: '#7FA650', lv2: '#C08A2E', lv3: '#C8452C'
       },
       fontFamily: {
-        sans: ['Inter', 'PingFang SC', 'Microsoft YaHei', 'sans-serif'],
-        mono: ['JetBrains Mono', 'Consolas', 'monospace']
+        sans: ['"Microsoft YaHei UI"', '"Microsoft YaHei"', '"PingFang SC"',
+               '"Hiragino Sans GB"', 'system-ui', 'sans-serif'],
+        kai: ['"KaiTi"', '"Kaiti SC"', '"STKaiti"', '楷体', '"Microsoft YaHei"', 'serif'],
+        num: ['Bahnschrift', '"DIN Alternate"', '"Segoe UI"', '"Microsoft YaHei"', 'sans-serif']
       },
-      boxShadow: {
-        card: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
-        'card-hover': '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
-        panel: '0 1px 3px rgba(15, 23, 42, 0.06)'
-      },
-      animation: {
-        'fade-in': 'fadeIn 0.5s ease-in-out',
-        'slide-up': 'slideUp 0.3s ease-out',
-        'pulse-slow': 'pulse 3s infinite'
-      },
-      keyframes: {
-        fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
-        slideUp: { '0%': { transform: 'translateY(10px)', opacity: '0' },
-                   '100%': { transform: 'translateY(0)', opacity: '1' } }
+      borderRadius: {
+        panel: '6px',
+        ctl: '4px'
       }
     }
   },

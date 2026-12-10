@@ -1,0 +1,272 @@
+{
+ "dataset": "SCB-Dataset / SCB_BowTurnHead_20250509",
+ "repo": "https://github.com/Whiffe/SCB-dataset",
+ "license": "学术研究/个人学习/非商用，需引用 arXiv:2304.02488",
+ "note": "该包只标注 BowHead/TurnHead 两类行为，人数统计不可由标注推出；专注度数值仍为演示算法输出",
+ "images": [
+  {
+   "file": "scb-01.jpg",
+   "source_zip_entry": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/9_001118.jpg",
+   "dataset": "SCB_BowTurnHead_20250509",
+   "classes": [
+    "BowHead",
+    "TurnHead"
+   ],
+   "bow_head": 2,
+   "turn_head": 21
+  },
+  {
+   "file": "scb-02.jpg",
+   "source_zip_entry": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/val/133_001685.jpg",
+   "dataset": "SCB_BowTurnHead_20250509",
+   "classes": [
+    "BowHead",
+    "TurnHead"
+   ],
+   "bow_head": 1,
+   "turn_head": 15
+  },
+  {
+   "file": "scb-03.jpg",
+   "source_zip_entry": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/130_000256.jpg",
+   "dataset": "SCB_BowTurnHead_20250509",
+   "classes": [
+    "BowHead",
+    "TurnHead"
+   ],
+   "bow_head": 0,
+   "turn_head": 13
+  },
+  {
+   "file": "scb-04.jpg",
+   "source_zip_entry": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/val/17_000137.jpg",
+   "dataset": "SCB_BowTurnHead_20250509",
+   "classes": [
+    "BowHead",
+    "TurnHead"
+   ],
+   "bow_head": 0,
+   "turn_head": 16
+  },
+  {
+   "file": "scb-05.jpg",
+   "source_zip_entry": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/val/17_000253.jpg",
+   "dataset": "SCB_BowTurnHead_20250509",
+   "classes": [
+    "BowHead",
+    "TurnHead"
+   ],
+   "bow_head": 0,
+   "turn_head": 9
+  },
+  {
+   "file": "scb-06.jpg",
+   "source_zip_entry": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/130_001464.jpg",
+   "dataset": "SCB_BowTurnHead_20250509",
+   "classes": [
+    "BowHead",
+    "TurnHead"
+   ],
+   "bow_head": 2,
+   "turn_head": 11
+  },
+  {
+   "file": "scb-07.jpg",
+   "source_zip_entry": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/val/5_001233.jpg",
+   "dataset": "SCB_BowTurnHead_20250509",
+   "classes": [
+    "BowHead",
+    "TurnHead"
+   ],
+   "bow_head": 0,
+   "turn_head": 8
+  },
+  {
+   "file": "scb-08.jpg",
+   "source_zip_entry": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/val/0014024.jpg",
+   "dataset": "SCB_BowTurnHead_20250509",
+   "classes": [
+    "BowHead",
+    "TurnHead"
+   ],
+   "bow_head": 1,
+   "turn_head": 1
+  },
+  {
+   "file": "scb-09.jpg",
+   "source_zip_entry": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/val/133_001364.jpg",
+   "dataset": "SCB_BowTurnHead_20250509",
+   "classes": [
+    "BowHead",
+    "TurnHead"
+   ],
+   "bow_head": 0,
+   "turn_head": 12
+  },
+  {
+   "file": "scb-10.jpg",
+   "source_zip_entry": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/val/4_000651.jpg",
+   "dataset": "SCB_BowTurnHead_20250509",
+   "classes": [
+    "BowHead",
+    "TurnHead"
+   ],
+   "bow_head": 0,
+   "turn_head": 3
+  },
+  {
+   "file": "scb-11.jpg",
+   "source_zip_entry": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/130_000907.jpg",
+   "dataset": "SCB_BowTurnHead_20250509",
+   "classes": [
+    "BowHead",
+    "TurnHead"
+   ],
+   "bow_head": 1,
+   "turn_head": 9
+  },
+  {
+   "file": "scb-12.jpg",
+   "source_zip_entry": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/142_000882.jpg",
+   "dataset": "SCB_BowTurnHead_20250509",
+   "classes": [
+    "BowHead",
+    "TurnHead"
+   ],
+   "bow_head": 0,
+   "turn_head": 2
+  },
+  {
+   "file": "scb-13.jpg",
+   "source_zip_entry": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/12_002189.jpg",
+   "dataset": "SCB_BowTurnHead_20250509",
+   "classes": [
+    "BowHead",
+    "TurnHead"
+   ],
+   "bow_head": 50,
+   "turn_head": 8
+  },
+  {
+   "file": "scb-14.jpg",
+   "source_zip_entry": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/val/133_002073.jpg",
+   "dataset": "SCB_BowTurnHead_20250509",
+   "classes": [
+    "BowHead",
+    "TurnHead"
+   ],
+   "bow_head": 0,
+   "turn_head": 6
+  },
+  {
+   "file": "scb-15.jpg",
+   "source_zip_entry": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/val/50_002174.jpg",
+   "dataset": "SCB_BowTurnHead_20250509",
+   "classes": [
+    "BowHead",
+    "TurnHead"
+   ],
+   "bow_head": 0,
+   "turn_head": 9
+  },
+  {
+   "file": "scb-16.jpg",
+   "source_zip_entry": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/6_001289.jpg",
+   "dataset": "SCB_BowTurnHead_20250509",
+   "classes": [
+    "BowHead",
+    "TurnHead"
+   ],
+   "bow_head": 12,
+   "turn_head": 4
+  },
+  {
+   "file": "scb-17.jpg",
+   "source_zip_entry": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/23_001925.jpg",
+   "dataset": "SCB_BowTurnHead_20250509",
+   "classes": [
+    "BowHead",
+    "TurnHead"
+   ],
+   "bow_head": 6,
+   "turn_head": 1
+  },
+  {
+   "file": "scb-18.jpg",
+   "source_zip_entry": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/val/50_001747.jpg",
+   "dataset": "SCB_BowTurnHead_20250509",
+   "classes": [
+    "BowHead",
+    "TurnHead"
+   ],
+   "bow_head": 0,
+   "turn_head": 28
+  },
+  {
+   "file": "scb-19.jpg",
+   "source_zip_entry": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/10_000350.jpg",
+   "dataset": "SCB_BowTurnHead_20250509",
+   "classes": [
+    "BowHead",
+    "TurnHead"
+   ],
+   "bow_head": 0,
+   "turn_head": 1
+  },
+  {
+   "file": "scb-20.jpg",
+   "source_zip_entry": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/val/5_002150.jpg",
+   "dataset": "SCB_BowTurnHead_20250509",
+   "classes": [
+    "BowHead",
+    "TurnHead"
+   ],
+   "bow_head": 0,
+   "turn_head": 18
+  },
+  {
+   "file": "scb-21.jpg",
+   "source_zip_entry": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/137_002573.jpg",
+   "dataset": "SCB_BowTurnHead_20250509",
+   "classes": [
+    "BowHead",
+    "TurnHead"
+   ],
+   "bow_head": 0,
+   "turn_head": 10
+  },
+  {
+   "file": "scb-22.jpg",
+   "source_zip_entry": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/12_001362.jpg",
+   "dataset": "SCB_BowTurnHead_20250509",
+   "classes": [
+    "BowHead",
+    "TurnHead"
+   ],
+   "bow_head": 38,
+   "turn_head": 8
+  },
+  {
+   "file": "scb-23.jpg",
+   "source_zip_entry": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/15_002052.jpg",
+   "dataset": "SCB_BowTurnHead_20250509",
+   "classes": [
+    "BowHead",
+    "TurnHead"
+   ],
+   "bow_head": 3,
+   "turn_head": 11
+  },
+  {
+   "file": "scb-24.jpg",
+   "source_zip_entry": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/val/17_000474.jpg",
+   "dataset": "SCB_BowTurnHead_20250509",
+   "classes": [
+    "BowHead",
+    "TurnHead"
+   ],
+   "bow_head": 0,
+   "turn_head": 5
+  }
+ ]
+}

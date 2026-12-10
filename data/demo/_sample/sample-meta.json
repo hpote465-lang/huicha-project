@@ -1,0 +1,482 @@
+[
+ {
+  "idx": 0,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/9_001118.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/9_001118.txt",
+  "w": 800,
+  "h": 450,
+  "persons": 23,
+  "BowHead": 2,
+  "TurnHead": 21
+ },
+ {
+  "idx": 1,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/11_000780.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/11_000780.txt",
+  "w": 720,
+  "h": 404,
+  "persons": 5,
+  "BowHead": 2,
+  "TurnHead": 3
+ },
+ {
+  "idx": 2,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/0022009.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/0022009.txt",
+  "w": 1597,
+  "h": 945,
+  "persons": 2,
+  "BowHead": 1,
+  "TurnHead": 1
+ },
+ {
+  "idx": 3,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/10_001515.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/10_001515.txt",
+  "w": 640,
+  "h": 480,
+  "persons": 1,
+  "BowHead": 1,
+  "TurnHead": 0
+ },
+ {
+  "idx": 4,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/val/133_001685.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/val/133_001685.txt",
+  "w": 1920,
+  "h": 1080,
+  "persons": 16,
+  "BowHead": 1,
+  "TurnHead": 15
+ },
+ {
+  "idx": 5,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/10_000993.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/10_000993.txt",
+  "w": 640,
+  "h": 480,
+  "persons": 18,
+  "BowHead": 18,
+  "TurnHead": 0
+ },
+ {
+  "idx": 6,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/10_000260.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/10_000260.txt",
+  "w": 640,
+  "h": 480,
+  "persons": 4,
+  "BowHead": 0,
+  "TurnHead": 4
+ },
+ {
+  "idx": 7,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/0002058.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/0002058.txt",
+  "w": 877,
+  "h": 679,
+  "persons": 1,
+  "BowHead": 1,
+  "TurnHead": 0
+ },
+ {
+  "idx": 8,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/0008006.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/0008006.txt",
+  "w": 1310,
+  "h": 707,
+  "persons": 1,
+  "BowHead": 1,
+  "TurnHead": 0
+ },
+ {
+  "idx": 9,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/11_000558.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/11_000558.txt",
+  "w": 720,
+  "h": 404,
+  "persons": 6,
+  "BowHead": 3,
+  "TurnHead": 3
+ },
+ {
+  "idx": 10,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/130_000256.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/130_000256.txt",
+  "w": 1920,
+  "h": 1080,
+  "persons": 13,
+  "BowHead": 0,
+  "TurnHead": 13
+ },
+ {
+  "idx": 11,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/10_000257.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/10_000257.txt",
+  "w": 640,
+  "h": 480,
+  "persons": 4,
+  "BowHead": 0,
+  "TurnHead": 4
+ },
+ {
+  "idx": 12,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/49_001898.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/49_001898.txt",
+  "w": 720,
+  "h": 404,
+  "persons": 6,
+  "BowHead": 0,
+  "TurnHead": 6
+ },
+ {
+  "idx": 13,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/val/17_000137.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/val/17_000137.txt",
+  "w": 800,
+  "h": 450,
+  "persons": 16,
+  "BowHead": 0,
+  "TurnHead": 16
+ },
+ {
+  "idx": 14,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/0002002.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/0002002.txt",
+  "w": 705,
+  "h": 507,
+  "persons": 9,
+  "BowHead": 0,
+  "TurnHead": 9
+ },
+ {
+  "idx": 15,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/8_001908.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/8_001908.txt",
+  "w": 800,
+  "h": 450,
+  "persons": 1,
+  "BowHead": 0,
+  "TurnHead": 1
+ },
+ {
+  "idx": 16,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/val/17_000253.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/val/17_000253.txt",
+  "w": 800,
+  "h": 450,
+  "persons": 9,
+  "BowHead": 0,
+  "TurnHead": 9
+ },
+ {
+  "idx": 17,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/0011007.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/0011007.txt",
+  "w": 1359,
+  "h": 770,
+  "persons": 1,
+  "BowHead": 1,
+  "TurnHead": 0
+ },
+ {
+  "idx": 18,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/val/21_001742.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/val/21_001742.txt",
+  "w": 720,
+  "h": 404,
+  "persons": 4,
+  "BowHead": 0,
+  "TurnHead": 4
+ },
+ {
+  "idx": 19,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/130_001464.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/130_001464.txt",
+  "w": 1920,
+  "h": 1080,
+  "persons": 13,
+  "BowHead": 2,
+  "TurnHead": 11
+ },
+ {
+  "idx": 20,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/10_000978.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/10_000978.txt",
+  "w": 640,
+  "h": 480,
+  "persons": 19,
+  "BowHead": 18,
+  "TurnHead": 1
+ },
+ {
+  "idx": 21,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/0002015.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/0002015.txt",
+  "w": 698,
+  "h": 541,
+  "persons": 1,
+  "BowHead": 0,
+  "TurnHead": 1
+ },
+ {
+  "idx": 22,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/49_000966.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/49_000966.txt",
+  "w": 720,
+  "h": 404,
+  "persons": 12,
+  "BowHead": 1,
+  "TurnHead": 11
+ },
+ {
+  "idx": 23,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/val/17_000132.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/val/17_000132.txt",
+  "w": 800,
+  "h": 450,
+  "persons": 8,
+  "BowHead": 0,
+  "TurnHead": 8
+ },
+ {
+  "idx": 24,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/val/5_001233.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/val/5_001233.txt",
+  "w": 800,
+  "h": 448,
+  "persons": 8,
+  "BowHead": 0,
+  "TurnHead": 8
+ },
+ {
+  "idx": 25,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/val/0014024.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/val/0014024.txt",
+  "w": 2696,
+  "h": 1408,
+  "persons": 2,
+  "BowHead": 1,
+  "TurnHead": 1
+ },
+ {
+  "idx": 26,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/53_001885.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/53_001885.txt",
+  "w": 720,
+  "h": 404,
+  "persons": 2,
+  "BowHead": 1,
+  "TurnHead": 1
+ },
+ {
+  "idx": 27,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/10_001955.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/10_001955.txt",
+  "w": 640,
+  "h": 480,
+  "persons": 1,
+  "BowHead": 0,
+  "TurnHead": 1
+ },
+ {
+  "idx": 28,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/val/133_001364.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/val/133_001364.txt",
+  "w": 1920,
+  "h": 1080,
+  "persons": 12,
+  "BowHead": 0,
+  "TurnHead": 12
+ },
+ {
+  "idx": 29,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/0001032.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/0001032.txt",
+  "w": 1450,
+  "h": 1082,
+  "persons": 4,
+  "BowHead": 0,
+  "TurnHead": 4
+ },
+ {
+  "idx": 30,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/val/17_000124.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/val/17_000124.txt",
+  "w": 800,
+  "h": 450,
+  "persons": 11,
+  "BowHead": 0,
+  "TurnHead": 11
+ },
+ {
+  "idx": 31,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/val/4_000651.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/val/4_000651.txt",
+  "w": 800,
+  "h": 450,
+  "persons": 3,
+  "BowHead": 0,
+  "TurnHead": 3
+ },
+ {
+  "idx": 32,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/18_001729.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/18_001729.txt",
+  "w": 800,
+  "h": 450,
+  "persons": 5,
+  "BowHead": 5,
+  "TurnHead": 0
+ },
+ {
+  "idx": 33,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/10_002096.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/10_002096.txt",
+  "w": 640,
+  "h": 480,
+  "persons": 4,
+  "BowHead": 4,
+  "TurnHead": 0
+ },
+ {
+  "idx": 34,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/130_000907.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/130_000907.txt",
+  "w": 1920,
+  "h": 1080,
+  "persons": 10,
+  "BowHead": 1,
+  "TurnHead": 9
+ },
+ {
+  "idx": 35,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/49_002313.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/49_002313.txt",
+  "w": 720,
+  "h": 404,
+  "persons": 7,
+  "BowHead": 0,
+  "TurnHead": 7
+ },
+ {
+  "idx": 36,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/51_000297.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/51_000297.txt",
+  "w": 800,
+  "h": 480,
+  "persons": 1,
+  "BowHead": 0,
+  "TurnHead": 1
+ },
+ {
+  "idx": 37,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/18_000579.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/18_000579.txt",
+  "w": 800,
+  "h": 450,
+  "persons": 6,
+  "BowHead": 0,
+  "TurnHead": 6
+ },
+ {
+  "idx": 38,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/16_000847.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/16_000847.txt",
+  "w": 800,
+  "h": 448,
+  "persons": 3,
+  "BowHead": 2,
+  "TurnHead": 1
+ },
+ {
+  "idx": 39,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/134_000341.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/134_000341.txt",
+  "w": 1920,
+  "h": 1080,
+  "persons": 3,
+  "BowHead": 0,
+  "TurnHead": 3
+ },
+ {
+  "idx": 40,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/142_000882.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/142_000882.txt",
+  "w": 1920,
+  "h": 1080,
+  "persons": 2,
+  "BowHead": 0,
+  "TurnHead": 2
+ },
+ {
+  "idx": 41,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/18_002260.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/18_002260.txt",
+  "w": 800,
+  "h": 450,
+  "persons": 3,
+  "BowHead": 0,
+  "TurnHead": 3
+ },
+ {
+  "idx": 42,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/12_002189.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/12_002189.txt",
+  "w": 720,
+  "h": 404,
+  "persons": 58,
+  "BowHead": 50,
+  "TurnHead": 8
+ },
+ {
+  "idx": 43,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/val/133_002073.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/val/133_002073.txt",
+  "w": 1920,
+  "h": 1080,
+  "persons": 6,
+  "BowHead": 0,
+  "TurnHead": 6
+ },
+ {
+  "idx": 44,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/10_000702.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/10_000702.txt",
+  "w": 640,
+  "h": 480,
+  "persons": 7,
+  "BowHead": 0,
+  "TurnHead": 7
+ },
+ {
+  "idx": 45,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/2_000290.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/2_000290.txt",
+  "w": 720,
+  "h": 576,
+  "persons": 2,
+  "BowHead": 0,
+  "TurnHead": 2
+ },
+ {
+  "idx": 46,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/val/17_001382.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/val/17_001382.txt",
+  "w": 800,
+  "h": 450,
+  "persons": 8,
+  "BowHead": 1,
+  "TurnHead": 7
+ },
+ {
+  "idx": 47,
+  "zip_image": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/images/train/11_000561.jpg",
+  "zip_label": "SCB_BowTurnHead_20250509/SCB5-Turn-Bow-Head-2024-9-17/labels/train/11_000561.txt",
+  "w": 720,
+  "h": 404,
+  "persons": 4,
+  "BowHead": 1,
+  "TurnHead": 3
+ }
+]

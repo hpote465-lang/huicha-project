@@ -1,75 +1,78 @@
 <template>
-  <div class="card !p-0 overflow-hidden">
-    <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
+  <section class="panel">
+    <div class="panel-head">
       <h2 class="panel-title">专注度评估</h2>
-      <span class="badge badge-info">当前</span>
-      <span class="ml-auto text-xs text-gray-400">几何量 + 模糊综合评价</span>
+      <span class="tag tag-warn">未标定</span>
+      <span class="panel-hint">仅几何特征，不作成绩依据</span>
     </div>
 
-    <div class="p-6">
-      <div class="flex items-center gap-6">
-        <!-- 环形仪表 -->
-        <div class="relative shrink-0" style="width:152px;height:152px">
-          <div class="absolute inset-2 rounded-full"
-               style="background:radial-gradient(circle,rgba(14,165,233,.14),transparent 68%)"></div>
-          <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90 gauge-glow relative">
-            <defs>
-              <linearGradient id="hcGauge" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" :stop-color="lv.color" />
-                <stop offset="100%" stop-color="#7c3aed" />
-              </linearGradient>
-            </defs>
-            <circle cx="60" cy="60" r="52" fill="none" stroke="#e2e8f0" stroke-width="9"/>
-            <circle cx="60" cy="60" r="52" fill="none" stroke="url(#hcGauge)" stroke-width="9"
-                    stroke-linecap="round" :stroke-dasharray="C"
-                    :stroke-dashoffset="C * (1 - value)"
-                    style="transition:stroke-dashoffset .7s cubic-bezier(.22,1,.36,1)"/>
-          </svg>
-          <div class="absolute inset-0 flex flex-col items-center justify-center">
-            <div class="text-[38px] font-bold leading-none num" :style="{ color: lv.color }">
-              {{ value.toFixed(2) }}
-            </div>
-            <span class="badge mt-1" :class="lv.cls">{{ lv.name }}</span>
-          </div>
+    <div class="panel-body">
+      <div class="flex items-end justify-between gap-3">
+        <div class="flex items-baseline gap-2">
+          <span class="num text-[40px] leading-none text-ink">{{ value.toFixed(2) }}</span>
+          <span class="text-[12px] text-ink-3">全班几何均值</span>
         </div>
+        <span class="text-[13px] font-medium" :style="{ color: level.color }">{{ level.name }}档</span>
+      </div>
 
-        <!-- 指标明细 -->
-        <div class="flex-1 min-w-0">
-          <div class="metric-row">
-            <span class="metric-k">专注度等级</span>
-            <span class="metric-v"><span class="badge" :class="lv.cls">{{ lv.name }}</span></span>
-          </div>
-          <div class="metric-row">
-            <span class="metric-k">主导表情</span>
-            <span class="metric-v">{{ EXPRS[exprId].name }}</span>
-          </div>
-          <div class="metric-row">
-            <span class="metric-k">头部俯仰</span>
-            <span class="metric-v num">{{ pitch.toFixed(1) }}°</span>
-          </div>
-          <div class="metric-row">
-            <span class="metric-k">模糊算子</span>
-            <span class="metric-v"><span class="badge badge-info">{{ OPS[opId] }}</span></span>
-          </div>
-          <div class="metric-row">
-            <span class="metric-k">评分数（0–100）</span>
-            <span class="metric-v num">{{ (value * 100).toFixed(1) }}</span>
-          </div>
+      <div class="mt-4">
+        <div class="flex h-2 rounded-full overflow-hidden">
+          <span v-for="b in bands" :key="b.name" class="h-full" :style="{ width: b.width, background: b.color, opacity: 0.3 }"></span>
+        </div>
+        <div class="relative h-3 -mt-2.5">
+          <span class="absolute top-0 w-0.5 h-3 bg-ink" :style="{ left: `calc(${clamped * 100}% - 1px)` }"></span>
+        </div>
+        <div class="relative h-4 mt-1 text-[11px] text-ink-3 num">
+          <span v-for="t in ticks" :key="t" class="absolute"
+                :class="t === 0 ? '' : t === 1 ? '-translate-x-full' : '-translate-x-1/2'"
+                :style="{ left: t * 100 + '%' }">{{ t }}</span>
         </div>
       </div>
+
+      <dl class="mt-4 divide-y divide-line-soft text-[13px]">
+        <div class="flex justify-between py-2">
+          <dt class="text-ink-2">有效目标</dt><dd class="num text-ink">{{ validCount }}</dd>
+        </div>
+        <div class="flex justify-between py-2">
+          <dt class="text-ink-2">头部俯仰均值</dt><dd class="num text-ink">{{ pitch.toFixed(1) }}°</dd>
+        </div>
+        <div class="flex justify-between py-2">
+          <dt class="text-ink-2">评分数（0–100）</dt><dd class="num text-ink">{{ (value * 100).toFixed(1) }}</dd>
+        </div>
+        <div class="flex justify-between py-2">
+          <dt class="text-ink-2">身份识别</dt><dd class="text-ink-2">匿名模式，不运行</dd>
+        </div>
+        <div class="flex justify-between py-2">
+          <dt class="text-ink-2">表情识别</dt><dd class="text-ink-2">未接入</dd>
+        </div>
+      </dl>
     </div>
-  </div>
+  </section>
 </template>
 
 <script setup>
 import { computed } from 'vue'
-import { avgAttention, avgPitch, attentionLevel, dominantExpr } from '../data/store'
-import { LEVELS, EXPRS, OPS } from '../data/mock'
+import { store, avgAttention } from '../data/store'
+import { LEVELS } from '../data/constants'
 
-const C = 2 * Math.PI * 52
+const BANDS = [
+  { name: '差', from: 0, to: 0.28 },
+  { name: '中', from: 0.28, to: 0.45 },
+  { name: '良', from: 0.45, to: 0.72 },
+  { name: '优', from: 0.72, to: 1 }
+]
+const ticks = [0, 0.28, 0.45, 0.72, 1]
+
 const value = computed(() => avgAttention.value)
-const pitch = computed(() => avgPitch.value)
-const lv = computed(() => LEVELS[attentionLevel.value])
-const exprId = computed(() => dominantExpr.value)
-const opId = 3
+const clamped = computed(() => Math.min(1, Math.max(0, value.value)))
+const bands = BANDS.map((b, i) => ({ ...b, width: (b.to - b.from) * 100 + '%', color: LEVELS[3 - i].color }))
+const level = computed(() => {
+  const v = value.value
+  return v > 0.72 ? LEVELS[0] : v > 0.45 ? LEVELS[1] : v > 0.28 ? LEVELS[2] : LEVELS[3]
+})
+const pitch = computed(() => {
+  const p = store.people.filter(x => x.present && x.pitch !== null && x.pitch !== undefined)
+  return p.length ? p.reduce((s, x) => s + Number(x.pitch), 0) / p.length : 0
+})
+const validCount = computed(() => store.people.filter(x => x.present && Number(x.attention) > 0).length)
 </script>

@@ -21,9 +21,9 @@ export const config = reactive({
   reidTimeout: 5,        // ID 超时清零（秒）
 
   // —— 推理 ——
-  backend: 'tensorrt',
-  precision: 'fp16',
-  kpModel: 'rtmpose-m',
+  backend: 'onnx',
+  precision: 'fp32',
+  kpModel: 'rtmw',
   shortSide: 1280,
   intervalKeypoint: 1,
   intervalAssessment: 2,

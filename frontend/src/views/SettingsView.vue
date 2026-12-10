@@ -1,126 +1,108 @@
 <template>
-  <div class="space-y-6 animate-fade-in">
+  <div class="space-y-6">
     <PageHeader title="系统设置" subtitle="推理配置、专注度评价参数与阈值标定，所有参数集中于此便于复现">
       <template #actions>
-        <button class="btn-outline !px-3.5 !py-2 disabled:opacity-60" :disabled="busy" @click="reset">
-          恢复默认
-        </button>
-        <button class="btn-primary !px-3.5 !py-2 disabled:opacity-60" :disabled="busy" @click="save">
-          <el-icon class="mr-1"><Select /></el-icon>{{ busy ? '保存中…' : '保存配置' }}
+        <button class="btn btn-line" :disabled="busy" @click="reset">恢复默认</button>
+        <button class="btn btn-solid" :disabled="busy" @click="save">
+          <el-icon><Select /></el-icon>{{ busy ? '保存中…' : '保存配置' }}
         </button>
       </template>
     </PageHeader>
 
-    <!-- 后端连接状态提示 -->
-    <div v-if="!backendOnline"
-         class="rounded-xl border border-warning-200 bg-warning-50 px-4 py-3 flex items-center gap-3">
-      <el-icon class="text-warning-600"><Warning /></el-icon>
-      <div class="text-sm text-warning-800">
+    <div v-if="!backendOnline" class="panel border-ochre-200 bg-ochre-50 px-4 py-3 flex items-center gap-3">
+      <el-icon class="text-ochre-600"><Warning /></el-icon>
+      <div class="text-[13px] text-ochre-700">
         未连接到后端服务，当前显示的是前端本地默认值，保存将失败。
         请先启动后端：<code class="font-mono">python server.py --port 8000</code>
       </div>
-      <button class="btn-outline !px-3 !py-1 !text-xs ml-auto shrink-0" @click="loadFromBackend">重新连接</button>
+      <button class="btn btn-line btn-sm ml-auto shrink-0" @click="loadFromBackend">重新连接</button>
     </div>
 
-    <div class="grid gap-6" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+    <div class="grid gap-6 lg:grid-cols-2 items-start">
       <!-- 推理配置 -->
-      <section class="card !p-0">
-        <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
+      <section class="panel">
+        <div class="panel-head">
           <h2 class="panel-title">推理配置</h2>
-          <span class="ml-auto text-xs text-gray-400">对应 configs/default.yaml</span>
+          <span class="panel-hint">对应 configs/default.yaml</span>
         </div>
-        <div class="p-6 space-y-4">
+        <div class="panel-body space-y-5">
           <div class="grid grid-cols-2 gap-4">
             <div>
-              <label class="text-xs text-gray-500">推理后端</label>
-              <select v-model="cfg.backend" class="input-primary mt-1 !text-[13px]">
-                <option value="tensorrt">TensorRT</option>
-                <option value="onnx">ONNX Runtime</option>
-                <option value="pytorch">PyTorch</option>
+              <label class="field-label">推理后端</label>
+              <select v-model="cfg.backend" class="field">
+                <option value="onnx">ONNX Runtime（当前已验证）</option>
               </select>
             </div>
             <div>
-              <label class="text-xs text-gray-500">数值精度</label>
-              <select v-model="cfg.precision" class="input-primary mt-1 !text-[13px]">
-                <option value="fp16">FP16</option>
-                <option value="int8">INT8</option>
-                <option value="fp32">FP32</option>
+              <label class="field-label">数值精度</label>
+              <select v-model="cfg.precision" class="field">
+                <option value="fp32">FP32（当前已验证）</option>
               </select>
             </div>
             <div>
-              <label class="text-xs text-gray-500">关键点模型</label>
-              <select v-model="cfg.kpModel" class="input-primary mt-1 !text-[13px]">
-                <option value="rtmpose-m">RTMPose-M · Halpe-136</option>
-                <option value="rtmpose-l">RTMPose-L · Halpe-136</option>
-                <option value="mediapipe">MediaPipe（降级方案）</option>
+              <label class="field-label">关键点模型</label>
+              <select v-model="cfg.kpModel" class="field">
+                <option value="rtmw">YOLOX + RTMW-DW-L-M · 自定义136点</option>
               </select>
             </div>
             <div>
-              <label class="text-xs text-gray-500">输入短边（像素）</label>
-              <input v-model.number="cfg.shortSide" type="number" class="input-primary mt-1 !text-[13px]" />
+              <label class="field-label">输入短边（像素）</label>
+              <input v-model.number="cfg.shortSide" type="number" class="field num" />
             </div>
           </div>
 
-          <div class="pt-2 border-t border-gray-100">
-            <div class="text-xs text-gray-500 mb-2">各模块执行间隔（帧）</div>
-            <div class="grid grid-cols-2 gap-x-6 gap-y-2.5">
-              <label v-for="it in intervals" :key="it.key"
-                     class="flex items-center justify-between gap-3 text-sm">
-                <span class="text-gray-600">{{ it.label }}</span>
-                <input v-model.number="cfg[it.key]" type="number"
-                       class="w-20 text-center text-[13px] px-2 py-1 border border-gray-300 rounded-lg
-                              focus:outline-none focus:ring-2 focus:ring-primary-500" />
+          <div class="pt-4 border-t border-line-soft">
+            <div class="field-label">各模块执行间隔（帧）</div>
+            <div class="grid grid-cols-2 gap-x-6 gap-y-2">
+              <label v-for="it in intervals" :key="it.key" class="flex items-center justify-between gap-3 text-[13px]">
+                <span class="text-ink-2">{{ it.label }}</span>
+                <input v-model.number="cfg[it.key]" type="number" class="field-num" />
               </label>
             </div>
-            <p class="text-[11px] text-gray-400 mt-3 leading-relaxed">
-              间隔越大越省算力但越不实时。关键点推理占 80% 以上耗时，是首要优化对象；
-              活体检测默认关闭（间隔 0 表示不启用），仅在需要核验时手动打开。
+            <p class="text-[12px] text-ink-3 mt-3 leading-relaxed">
+              姿态与专注度按间隔复用同一匿名轨迹的上次结果；身份识别与活体检测在匿名模式下不进入主链路。
             </p>
           </div>
         </div>
       </section>
 
       <!-- 阈值标定 -->
-      <section class="card !p-0">
-        <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
+      <section class="panel">
+        <div class="panel-head">
           <h2 class="panel-title">阈值标定</h2>
-          <span class="ml-auto text-xs text-gray-400">对应 configs/calib.yaml</span>
+          <span class="panel-hint">对应 configs/calib.yaml</span>
         </div>
-        <div class="p-6 space-y-4">
+        <div class="panel-body space-y-5">
           <div class="grid grid-cols-2 gap-4">
             <div v-for="t in thresholds" :key="t.key">
-              <label class="text-xs text-gray-500 flex items-center gap-1.5">
+              <label class="field-label flex items-center gap-1.5">
                 {{ t.label }}
                 <el-tooltip :content="t.hint" placement="top">
-                  <el-icon class="text-gray-300 hover:text-primary-500 cursor-help"><QuestionFilled /></el-icon>
+                  <el-icon class="text-ink-3 hover:text-board-600 cursor-help"><QuestionFilled /></el-icon>
                 </el-tooltip>
               </label>
-              <input v-model.number="cfg[t.key]" type="number" step="0.01"
-                     class="input-primary mt-1 !text-[13px]" />
+              <input v-model.number="cfg[t.key]" type="number" step="0.01" class="field num" />
             </div>
           </div>
 
-          <div class="pt-2 border-t border-gray-100">
-            <div class="text-xs text-gray-500 mb-2">状态机参数</div>
-            <div class="grid grid-cols-2 gap-x-6 gap-y-2.5">
-              <label v-for="it in stateParams" :key="it.key"
-                     class="flex items-center justify-between gap-3 text-sm">
-                <span class="text-gray-600">{{ it.label }}</span>
-                <input v-model.number="cfg[it.key]" type="number" step="0.05"
-                       class="w-20 text-center text-[13px] px-2 py-1 border border-gray-300 rounded-lg
-                              focus:outline-none focus:ring-2 focus:ring-primary-500" />
+          <div class="pt-4 border-t border-line-soft">
+            <div class="field-label">状态机参数</div>
+            <div class="grid grid-cols-2 gap-x-6 gap-y-2">
+              <label v-for="it in stateParams" :key="it.key" class="flex items-center justify-between gap-3 text-[13px]">
+                <span class="text-ink-2">{{ it.label }}</span>
+                <input v-model.number="cfg[it.key]" type="number" step="0.05" class="field-num" />
               </label>
             </div>
           </div>
 
-          <div class="rounded-xl border border-warning-200 bg-warning-50 p-4">
-            <div class="text-xs font-semibold text-warning-800">阈值依赖机位</div>
-            <p class="text-[11px] text-warning-700 mt-1 leading-relaxed">
+          <div class="rounded-panel border border-ochre-200 bg-ochre-50 p-4">
+            <div class="text-[13px] font-semibold text-ochre-700">阈值依赖机位</div>
+            <p class="text-[12px] text-ochre-700 mt-1 leading-relaxed">
               深度修正系数与三个角度门限是在特定教室、特定机位下标定得到的。
               换教室或移动机位后必须重新执行 <code class="font-mono">python -m huicha.cli calib</code> 重新标定，
               否则判定结果不可复现、也不能用于实际管理流程。
             </p>
-            <div class="text-[11px] text-warning-700 mt-2">
+            <div class="text-[12px] text-ochre-700 mt-2">
               当前标定状态：<span class="font-semibold">{{ calibrationStatus }}</span>
             </div>
           </div>
@@ -129,18 +111,16 @@
     </div>
 
     <!-- 隶属度矩阵 -->
-    <section class="card !p-0">
-      <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
+    <section class="panel">
+      <div class="panel-head">
         <h2 class="panel-title">专注度隶属度矩阵</h2>
-        <span class="badge badge-info">4 × 4</span>
-        <span class="ml-auto text-xs text-gray-400">
-          行=表情，列=优良中差；对应 configs/attention.yaml
-        </span>
+        <span class="tag">4 × 4</span>
+        <span class="panel-hint">行=表情，列=优良中差；对应 configs/attention.yaml</span>
       </div>
-      <div class="p-6 overflow-x-auto">
-        <table class="w-full text-sm border-separate" style="border-spacing:0 6px">
+      <div class="panel-body overflow-x-auto">
+        <table class="w-full text-[13px] border-separate" style="border-spacing:0 6px">
           <thead>
-            <tr class="text-xs text-gray-500">
+            <tr class="text-[12px] text-ink-2">
               <th class="text-left font-medium w-32 pb-1">表情 \ 等级</th>
               <th class="font-medium pb-1">优</th>
               <th class="font-medium pb-1">良</th>
@@ -151,27 +131,25 @@
           </thead>
           <tbody>
             <tr v-for="(row, i) in matrix" :key="i">
-              <td class="text-sm font-medium text-gray-700">{{ row.name }}</td>
+              <td class="text-[13px] font-medium text-ink">{{ row.name }}</td>
               <td v-for="(v, j) in row.values" :key="j" class="pr-2">
-                <input v-model.number="row.values[j]" type="number" step="0.05" min="0" max="1"
-                       class="w-20 text-center text-[13px] px-2 py-1.5 border border-gray-200 rounded-lg
-                              focus:outline-none focus:ring-2 focus:ring-primary-500 bg-gray-50/60" />
+                <input v-model.number="row.values[j]" type="number" step="0.05" min="0" max="1" class="field-num" />
               </td>
-              <td class="pl-6 text-xs text-gray-500">{{ row.rule }}</td>
+              <td class="pl-6 text-[12px] text-ink-2">{{ row.rule }}</td>
             </tr>
           </tbody>
         </table>
-        <p class="text-[11px] text-gray-400 mt-4 leading-relaxed">
+        <p class="text-[12px] text-ink-3 mt-4 leading-relaxed">
           四种模糊合成算子（M(Λ,V)、M(Λ,+)、M(*,V)、M(*,+)）并行计算后，
           按结果方差最大自动择优 —— 算子选择不写死，由数据分布决定。
         </p>
-        <div class="mt-3 rounded-xl border border-gray-200 bg-gray-50/70 px-4 py-3">
-          <div class="text-xs font-semibold text-gray-700">隶属度矩阵的保存方式</div>
-          <p class="text-[11px] text-gray-500 mt-1 leading-relaxed">
+        <div class="mt-3 rounded-panel border border-line bg-paper px-4 py-3">
+          <div class="text-[13px] font-semibold text-ink">隶属度矩阵的保存方式</div>
+          <p class="text-[12px] text-ink-2 mt-1 leading-relaxed">
             后端 <code class="font-mono">POST /api/config</code> 只接受标定阈值字段，
             隶属度矩阵（<code class="font-mono">membership</code>）写在
             <code class="font-mono">configs/attention.yaml</code>，由标定脚本维护。
-            因此这里编辑的数值**不会随「保存配置」写回后端**，
+            因此这里编辑的数值不会随「保存配置」写回后端，
             需要修改时请直接编辑 <code class="font-mono">configs/attention.yaml</code> 后重启后端。
           </p>
         </div>
@@ -179,18 +157,18 @@
     </section>
 
     <!-- 系统信息 -->
-    <section class="card !p-0">
-      <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
+    <section class="panel">
+      <div class="panel-head">
         <h2 class="panel-title">系统信息</h2>
-        <span class="ml-auto text-xs text-gray-400">运行环境与依赖版本</span>
+        <span class="panel-hint">运行环境与依赖版本</span>
       </div>
-      <div class="p-6">
-        <div class="grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div v-for="i in sysinfo" :key="i.label" class="flex items-baseline justify-between gap-3 border-b border-gray-100 pb-2">
-            <span class="text-xs text-gray-400">{{ i.label }}</span>
-            <span class="text-[13px] font-medium text-gray-700 num">{{ i.value }}</span>
+      <div class="panel-body">
+        <dl class="grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div v-for="i in sysinfo" :key="i.label" class="flex items-baseline justify-between gap-3 border-b border-line-soft pb-2">
+            <dt class="text-[12px] text-ink-2">{{ i.label }}</dt>
+            <dd class="text-[13px] font-medium text-ink text-right">{{ i.value }}</dd>
           </div>
-        </div>
+        </dl>
       </div>
     </section>
   </div>
@@ -202,7 +180,7 @@ import { ElMessage } from 'element-plus'
 import { QuestionFilled, Warning } from '@element-plus/icons-vue'
 import PageHeader from '../components/PageHeader.vue'
 import { config } from '../data/config'
-import { getConfig, setConfig, getRoster } from '../api/api'
+import { getConfig, setConfig } from '../api/api'
 
 /* 直接绑定全局 config —— 改这里的阈值，画面高亮与事件判定立刻同步生效 */
 const cfg = config
@@ -216,14 +194,12 @@ const backendOnline = ref(false)
  */
 const SAVABLE = [
   'gazeGate', 'peepGate', 'attentionGate', 'lowDuration', 'depthCorrection',
-  'faceDistanceGate', 'faceGeometryGate', 'smoothAlpha', 'maxIncrement', 'reidTimeout'
+  'smoothAlpha', 'maxIncrement', 'reidTimeout'
 ]
 
 const intervals = [
-  { key: 'intervalKeypoint', label: '关键点推理' },
-  { key: 'intervalAssessment', label: '姿态 / 专注度评估' },
-  { key: 'intervalIdentity', label: '人脸识别' },
-  { key: 'intervalLiveness', label: '活体检测' }
+  { key: 'intervalKeypoint', label: '检测 + 姿态推理' },
+  { key: 'intervalAssessment', label: '姿态 / 专注度评估' }
 ]
 const thresholds = [
   { key: 'gazeGate', label: '视线偏转门限（°）', hint: '超过则判定注意力转向他处' },
@@ -251,19 +227,15 @@ const calibrationStatus = computed(() => cfg.calibrationStatus || 'PENDING')
 const sysinfo = computed(() => [
   { label: '前端', value: 'Vue 3.4 + Tailwind 3.4 + Element Plus 2.5' },
   { label: '后端', value: 'FastAPI + Uvicorn（无数据库，阈值落 configs/calib.yaml）' },
-  { label: '推理引擎', value: 'ONNX Runtime / TensorRT' },
-  { label: '关键点', value: 'Halpe-136（136 点）' },
-  { label: '行为类别', value: '15 类' },
-  { label: '注意力判定', value: '双路独立证据' },
-  { label: '人脸特征', value: `${rosterDim.value} 维（${rosterMode.value}）` },
-  { label: '人脸距离阈值', value: String(cfg.faceDistanceGate ?? 0.45) },
-  { label: '采集分辨率', value: '1920 × 1080 @30fps' },
+  { label: '推理引擎', value: 'ONNX Runtime（CPU 已验证）' },
+  { label: '感知模型', value: 'YOLOX-tiny + RTMW-DW-L-M' },
+  { label: '关键点', value: '项目自定义 136 点（非标准 Halpe 排列）' },
+  { label: '行为类别', value: '3 类已训练 / 12 类未训练' },
+  { label: '注意力判定', value: '几何输出，阈值 PENDING' },
+  { label: '身份处理', value: '匿名模式，跳过人脸识别与活体' },
+  { label: '采集分辨率', value: '1920 × 1080 @30fps，10 帧抽 1' },
   { label: '数据通道', value: '本机处理，不上传' }
 ])
-
-/* 人脸库维度信息（从 roster 的 stats 拿，失败则退回默认描述） */
-const rosterDim = ref(128)
-const rosterMode = ref('dlib')
 
 /**
  * 从后端拉当前配置，覆盖表单
@@ -290,22 +262,7 @@ async function loadFromBackend () {
   }
 }
 
-/** 人脸库维度（只为系统信息那两行显示得准确） */
-async function loadRosterStats () {
-  try {
-    const { data } = await getRoster()
-    const s = data && data.stats
-    if (s) {
-      rosterDim.value = s.dim || 0
-      rosterMode.value = s.mode || 'none'
-    }
-  } catch (e) { /* 人脸库不可用不影响设置页 */ }
-}
-
-onMounted(async () => {
-  await loadFromBackend()
-  loadRosterStats()
-})
+onMounted(loadFromBackend)
 
 /** 保存：只提交后端认识的阈值字段 */
 async function save () {
