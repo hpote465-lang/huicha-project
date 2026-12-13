@@ -150,6 +150,24 @@ export function setSettings (patch) {
 }
 
 /* ------------------------------------------------------------------ */
+/* 行为模型开关（12 类实验模型）                                          */
+/* ------------------------------------------------------------------ */
+
+/** 读取实验模型开关状态与精度限定 */
+export function getBehaviorModel () {
+  return wrap(http.get('/api/behavior-model'), '读取行为模型开关失败')
+}
+
+/**
+ * 切换 12 类实验模型开关（即时生效并持久化）
+ * @param {boolean} enabled true=双路并行输出；false=仅 3 类主模型
+ */
+export function setBehaviorModel (enabled) {
+  return wrap(http.post('/api/behavior-model', { enabled: Boolean(enabled) }),
+    '切换行为模型开关失败')
+}
+
+/* ------------------------------------------------------------------ */
 /* 人脸库                                                                */
 /* ------------------------------------------------------------------ */
 
@@ -272,6 +290,8 @@ export const api = {
   getConfig,
   setConfig,
   setSettings,
+  getBehaviorModel,
+  setBehaviorModel,
   getRoster,
   enrollFace,
   enrollFeatures,

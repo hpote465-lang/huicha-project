@@ -25,32 +25,50 @@
 <script setup>
 import { computed } from 'vue'
 import { store } from '../data/store'
-import { BEHAVIORS, BEHAVIOR_COLORS, BEHAVIOR_FALLBACK } from '../data/constants'
+import {
+  BEHAVIORS, BEHAVIOR_COLORS, BEHAVIOR_FALLBACK,
+  EXPERIMENT_BEHAVIOR_IDS, EXP_BEHAVIOR_COLORS
+} from '../data/constants'
 
 /**
  * mode = 'instant'     —— 当前帧的行为构成（看板用，随帧变化）
  * mode = 'cumulative'  —— 累计时长占比（统计页用，随时间累积）
+ * source = 'main'      —— 3 类主模型（默认，语义不变）
+ * source = 'exp'       —— 12 类实验模型（代理标签，须标注实验）
  * 两者语义不同，不构成重复
  */
 const props = defineProps({
-  mode: { type: String, default: 'cumulative' }
+  mode: { type: String, default: 'cumulative' },
+  source: { type: String, default: 'main' }
 })
 
-const title = computed(() => props.mode === 'instant' ? '当前行为构成' : '课堂行为分布')
-const hint = computed(() => props.mode === 'instant'
-  ? '本帧快照 · 实时刷新'
-  : '3 类已训练 · 当前会话累计')
+const isExp = computed(() => props.source === 'exp')
+const title = computed(() => {
+  if (isExp.value) return props.mode === 'instant' ? '实验模型行为构成' : '实验模型行为分布'
+  return props.mode === 'instant' ? '当前行为构成' : '课堂行为分布'
+})
+const hint = computed(() => {
+  if (isExp.value) return '12 类实验 · 代理标签 · 未达部署精度'
+  return props.mode === 'instant'
+    ? '本帧快照 · 实时刷新'
+    : '3 类已训练 · 当前会话累计'
+})
 
 const rows = computed(() => {
   const instant = props.mode === 'instant'
+  const exp = isExp.value
   const c = instant
     ? (() => {
         const arr = new Array(15).fill(0)
-        store.people.filter(p => p.present).forEach(p => { arr[p.behavior]++ })
+        store.people.filter(p => p.present).forEach(p => {
+          const id = exp ? p.behavior_exp : p.behavior
+          if (id != null && id >= 0 && id < 15) arr[id]++
+        })
         return arr
       })()
-    : (store.behCount || [])
+    : ((exp ? store.behCountExp : store.behCount) || [])
   const total = c.reduce((a, b) => a + b, 0) || 1
+  const palette = exp ? EXP_BEHAVIOR_COLORS : BEHAVIOR_COLORS
   return c
     .map((v, i) => ({
       id: i,
@@ -58,10 +76,10 @@ const rows = computed(() => {
       v,
       width: v / total * 100,
       text: instant ? v + ' 人' : (v / total * 100).toFixed(1) + '%',
-      color: BEHAVIOR_COLORS[i] || BEHAVIOR_FALLBACK
+      color: palette[i] || BEHAVIOR_FALLBACK
     }))
-    .filter(b => b.v > 0)
+    .filter(b => b.v > 0 && (!exp || EXPERIMENT_BEHAVIOR_IDS.includes(b.id)))
     .sort((a, b) => b.v - a.v)
-    .slice(0, instant ? 5 : 8)
+    .slice(0, instant ? 5 : (exp ? 12 : 8))
 })
 </script>

@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-6">
-    <PageHeader title="实时看板" subtitle="匿名人数统计 · 真实姿态估计 · 三类已训练行为">
+    <PageHeader title="实时看板" subtitle="匿名人数统计 · 真实姿态估计 · 3 类主模型 + 12 类实验并行（可在设置关闭）">
       <template #actions>
         <span class="num text-[13px] text-ink-2 mr-1">{{ clock }}</span>
         <button class="btn btn-line" :disabled="busy" @click="camera">使用摄像头</button>
@@ -22,7 +22,12 @@
 
     <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1.62fr)_minmax(340px,1fr)] gap-6 items-start">
       <div class="space-y-6"><LiveView /><AttentionChart /></div>
-      <div class="space-y-6"><AttentionGauge /><BehaviorBars mode="instant" /><ActivityFeed /></div>
+      <div class="space-y-6">
+        <AttentionGauge />
+        <BehaviorBars mode="instant" />
+        <BehaviorBars v-if="store.experiment12Enabled" mode="instant" source="exp" />
+        <ActivityFeed />
+      </div>
     </div>
 
     <section class="panel">

@@ -117,6 +117,9 @@ class Person:
     gaze: float = 0.0
     expression: int = 0
     behavior: int = 0
+    #: 12 类实验模型的平滑后类别 ID；None = 实验模型关闭或未就绪。
+    #: 与 behavior（3 类主模型）并行输出，互不覆盖。
+    behavior_exp: Optional[int] = None
     present: bool = True
     bbox: List[float] = field(default_factory=list)  # detector xyxy, anonymous numeric target only
 
@@ -130,6 +133,8 @@ class Person:
             'gaze': round(float(self.gaze), 2),
             'expression': int(self.expression),
             'behavior': int(self.behavior),
+            'behavior_exp': (None if self.behavior_exp is None
+                             else int(self.behavior_exp)),
             'present': bool(self.present),
             'bbox': [round(float(v), 2) for v in self.bbox],
         }
@@ -171,6 +176,8 @@ class FrameResult:
     people: List[Person] = field(default_factory=list)
     history: List[Dict[str, float]] = field(default_factory=list)
     behCount: List[int] = field(default_factory=list)
+    #: 12 类实验模型累计计数（15 槽按真实 ID）；实验关闭时为 None。
+    behCountExp: Optional[List[int]] = None
     events: List[DispersionEvent] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
@@ -183,6 +190,7 @@ class FrameResult:
             'people': [p.to_dict() for p in self.people],
             'history': self.history,
             'behCount': self.behCount,
+            'behCountExp': self.behCountExp,
             'events': [e.to_dict() for e in self.events],
         }
 

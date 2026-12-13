@@ -55,9 +55,20 @@ class Pipeline:
         self.pose = PoseEstimator()
         self.attention = AttentionScorer()
         self.behavior = BehaviorClassifier()
+        # ★ 12 类实验模型：启动即加载（缺失则 ready=False 静默降级），
+        #   开关只控制是否推理/输出，避免运行中重载权重的线程竞态。
+        self.exp_enabled = bool(cfg_get('behavior', 'experiment12_enabled', True))
+        self.behavior_exp = BehaviorClassifier(
+            cfg_get('behavior_experiment12', 'weights',
+                    'weights/behavior_experiment12.npz'))
         self.state = StateHub()
         self.dispersion = DispersionDetector(state=self.state)
         self.behavior_smoother = BehaviorSmoother(
+            window=int(cfg_get('default', 'behavior_smooth_window', 5)),
+            min_votes=int(cfg_get('default', 'behavior_smooth_min_votes', 3)),
+            min_dwell=int(cfg_get('default', 'behavior_smooth_min_dwell', 3)))
+        # 实验路独立平滑器：与主路互不干扰
+        self.behavior_exp_smoother = BehaviorSmoother(
             window=int(cfg_get('default', 'behavior_smooth_window', 5)),
             min_votes=int(cfg_get('default', 'behavior_smooth_min_votes', 3)),
             min_dwell=int(cfg_get('default', 'behavior_smooth_min_dwell', 3)))
@@ -78,6 +89,7 @@ class Pipeline:
         self.prev_ts = time.time()
         self.history: List[Dict[str, float]] = []
         self.beh_count: List[int] = [0] * len(BEHAVIORS)
+        self.beh_count_exp: List[int] = [0] * len(BEHAVIORS)
         self.events: List[DispersionEvent] = []
         # ★ 出勤一律以 track_id 为键（不是姓名）。
         #   历史 bug：写的时候用 attendance[name]，读的时候用 attendance.get(tid)，
@@ -176,6 +188,14 @@ class Pipeline:
             p.behavior = self.behavior_smoother.update(tid, int(br.label_id))
             self.beh_count[p.behavior] += 1
 
+            # ④' 12 类实验模型并行输出（开关开且权重就绪时）；
+            #     独立平滑与计数，不覆盖主路 behavior。
+            if self.exp_enabled and self.behavior_exp.ready:
+                bre = self.behavior_exp.predict(kp)
+                p.behavior_exp = self.behavior_exp_smoother.update(
+                    tid, int(bre.label_id))
+                self.beh_count_exp[p.behavior_exp] += 1
+
             # ⑤ 注意力分散判定（复用 p.attention，不重新看俯仰角）
             ev = self.dispersion.detect(tid, name, p.attention, p.gaze, dt)
             if ev:
@@ -194,6 +214,7 @@ class Pipeline:
         # ⑥ 状态清理（超时 ID）
         self.dispersion.expire(alive_ids)
         self.behavior_smoother.expire(alive_ids)
+        self.behavior_exp_smoother.expire(alive_ids)
 
         # ⑦ 曲线
         if people:
@@ -215,6 +236,7 @@ class Pipeline:
             people=people,
             history=list(self.history),
             behCount=list(self.beh_count),
+            behCountExp=(list(self.beh_count_exp) if self.exp_enabled else None),
             events=list(self.events[:14]),
         )
 
@@ -285,11 +307,13 @@ class Pipeline:
         self.state = StateHub()
         self.dispersion = DispersionDetector(state=self.state)
         self.behavior_smoother.reset()
+        self.behavior_exp_smoother.reset()
         self.frame_id = 0
         self.t0 = time.time()
         self.prev_ts = time.time()
         self.history = []
         self.beh_count = [0] * len(BEHAVIORS)
+        self.beh_count_exp = [0] * len(BEHAVIORS)
         self.events = []
         self.attendance = {}
         self.attendance_names = {}
@@ -312,6 +336,17 @@ class Pipeline:
         rows.sort(key=lambda r: (-r['frames'], r['track_id']))
         return rows
 
+    def set_experiment12(self, enabled: bool) -> None:
+        """
+        切换 12 类实验模型开关（即时生效，无需重启）。
+
+        切换时清空实验路的平滑状态与累计计数，避免新旧会话数据混在一起；
+        主路（3 类）的计数与平滑不受影响。持久化由调用方（server）负责。
+        """
+        self.exp_enabled = bool(enabled)
+        self.behavior_exp_smoother.reset()
+        self.beh_count_exp = [0] * len(BEHAVIORS)
+
     def snapshot(self) -> Dict[str, Any]:
         """当前状态快照（给 /api/health 等接口用）"""
         return {
@@ -320,6 +355,8 @@ class Pipeline:
             'present': len(self.attendance),
             'backend': self.backend.name,
             'behavior_ready': self.behavior.ready,
+            'experiment12_enabled': self.exp_enabled,
+            'behavior_exp_ready': self.behavior_exp.ready,
             'liveness_enabled': bool(self.face and self.face.liveness_enabled),
             'face_mode': 'disabled' if self.anonymous else self.face.mode,
             'face_bank_error': '' if self.anonymous else self.face.bank_error,

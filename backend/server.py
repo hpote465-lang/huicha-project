@@ -136,6 +136,8 @@ class Runtime:
         payload['backend'] = getattr(self.pipeline.backend, 'name', 'unknown')
         payload['behavior_ready'] = bool(self.pipeline.behavior.ready)
         payload['behavior_smooth_window'] = self.pipeline.behavior_smoother.window
+        payload['experiment12_enabled'] = bool(self.pipeline.exp_enabled)
+        payload['behavior_exp_ready'] = bool(self.pipeline.behavior_exp.ready)
         payload['attention_calibrated'] = False
         self.publish(payload)
 
@@ -230,6 +232,11 @@ class Runtime:
                     {'id': i, 'label': BEHAVIORS[i], 'count': int(count)}
                     for i, count in enumerate(self.pipeline.beh_count) if count
                 ],
+                'experiment12_enabled': bool(self.pipeline.exp_enabled),
+                'behaviors_exp': ([
+                    {'id': i, 'label': BEHAVIORS[i], 'count': int(count)}
+                    for i, count in enumerate(self.pipeline.beh_count_exp) if count
+                ] if self.pipeline.exp_enabled else []),
                 'attendance': self.pipeline.attendance_rows(),
                 'error': self.error,
             }
@@ -507,12 +514,57 @@ if FASTAPI_OK:
 
     @app.get('/api/behaviors')
     async def behaviors():
-        """行为累计占比（行为统计页用）"""
+        """行为累计占比（行为统计页用）；实验路单独输出，不混入主统计"""
         cnt = RUNTIME.pipeline.beh_count
         total = sum(cnt) or 1
-        return {'behaviors': [{'id': i, 'name': BEHAVIORS[i],
-                               'count': cnt[i], 'pct': cnt[i] / total * 100}
-                              for i in range(len(cnt))]}
+        cnt_exp = RUNTIME.pipeline.beh_count_exp
+        total_exp = sum(cnt_exp) or 1
+        return {
+            'behaviors': [{'id': i, 'name': BEHAVIORS[i],
+                           'count': cnt[i], 'pct': cnt[i] / total * 100}
+                          for i in range(len(cnt))],
+            'experiment12_enabled': bool(RUNTIME.pipeline.exp_enabled),
+            'behaviors_exp': ([{'id': i, 'name': BEHAVIORS[i],
+                                'count': cnt_exp[i],
+                                'pct': cnt_exp[i] / total_exp * 100}
+                               for i in range(len(cnt_exp))]
+                              if RUNTIME.pipeline.exp_enabled else []),
+        }
+
+    # ---------------------------------------------------------- 行为模型开关
+    @app.get('/api/behavior-model')
+    async def behavior_model_get():
+        """12 类实验模型开关状态与精度限定（设置页用）"""
+        return {
+            'enabled': bool(RUNTIME.pipeline.exp_enabled),
+            'ready': bool(RUNTIME.pipeline.behavior_exp.ready),
+            'class_ids': list(RUNTIME.pipeline.behavior_exp.class_ids),
+            'proxy_labels': bool(cfg.get('behavior_experiment12',
+                                         'proxy_labels', True)),
+            'test_macro_f1': cfg.get('behavior_experiment12', 'test_macro_f1'),
+            'note': '代理标签训练，未达部署精度；3 类主模型输出不受此开关影响',
+        }
+
+    @app.post('/api/behavior-model')
+    async def behavior_model_set(request: Request):
+        """
+        切换 12 类实验模型开关：即时生效 + 持久化到 behavior.yaml。
+
+        body: {"enabled": true|false}
+        开 = 3 类主模型 + 12 类实验模型双路并行；关 = 仅 3 类主模型。
+        """
+        payload = await read_payload(request)
+        raw = (payload or {}).get('enabled')
+        if raw is None:
+            raise HTTPException(400, '缺少 enabled 字段')
+        if isinstance(raw, str):
+            enabled = raw.strip().lower() in ('1', 'true', 'on', 'yes')
+        else:
+            enabled = bool(raw)
+        cfg.save_behavior_flag(enabled)
+        RUNTIME.pipeline.set_experiment12(enabled)
+        return {'ok': True, 'enabled': enabled,
+                'ready': bool(RUNTIME.pipeline.behavior_exp.ready)}
 
     @app.get('/api/persons')
     async def persons():
@@ -731,6 +783,14 @@ if FASTAPI_OK:
             'behaviors': [{'id': i, 'name': BEHAVIORS[i], 'count': cnt[i],
                            'pct': round(cnt[i] / total * 100, 2)}
                           for i in range(len(cnt))],
+            'experiment12_enabled': bool(RUNTIME.pipeline.exp_enabled),
+            'behaviors_exp': ([{'id': i, 'name': BEHAVIORS[i],
+                                'count': RUNTIME.pipeline.beh_count_exp[i],
+                                'pct': round(RUNTIME.pipeline.beh_count_exp[i]
+                                             / (sum(RUNTIME.pipeline.beh_count_exp) or 1)
+                                             * 100, 2)}
+                               for i in range(len(RUNTIME.pipeline.beh_count_exp))]
+                              if RUNTIME.pipeline.exp_enabled else []),
             'attendance': RUNTIME.pipeline.attendance_rows(),
             'events': snap.get('events', []),
             'config': cfg.all_thresholds(),

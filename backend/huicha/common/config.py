@@ -112,3 +112,21 @@ def save_calib(values: Dict[str, Any]) -> None:
     with open(path, 'w', encoding='utf-8') as f:
         f.write(raw)
     _CACHE.pop('calib', None)
+
+
+def save_behavior_flag(enabled: bool) -> None:
+    """
+    持久化 12 类实验模型开关（设置页提交时调用）。
+
+    只替换 behavior.yaml 中 experiment12_enabled 的取值，保留注释与其余内容；
+    写回后清缓存，保证后续 get('behavior', ...) 读到新值。
+    """
+    import re
+    path = os.path.join(CONFIG_DIR, 'behavior.yaml')
+    with open(path, 'r', encoding='utf-8') as f:
+        raw = f.read()
+    val = 'true' if enabled else 'false'
+    raw = re.sub(r'(?m)^(experiment12_enabled\s*:\s*).*$', rf'\g<1>{val}', raw)
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(raw)
+    _CACHE.pop('behavior', None)

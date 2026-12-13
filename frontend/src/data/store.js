@@ -13,6 +13,10 @@ export const store = reactive({
   people: [],
   history: [],
   behCount: new Array(15).fill(0),
+  // 12 类实验模型：null = 开关关闭；数组 = 实验路独立累计（15 槽按真实 ID）
+  behCountExp: null,
+  experiment12Enabled: true,
+  behaviorExpReady: false,
   events: [],
   // 由真实 WebSocket 帧推导的行为动态；不是模拟日志。
   activity: [],
@@ -35,6 +39,7 @@ let ws = null
 let healthTimer = null
 let activitySeq = 0
 const behaviorByTrack = new Map()
+const behaviorByTrackExp = new Map()
 
 /** 清空当前会话的展示状态，防止重播视频时沿用上一段的帧号与动态。 */
 export function resetRealtime () {
@@ -42,10 +47,12 @@ export function resetRealtime () {
   store.people = []
   store.history = []
   store.behCount = new Array(15).fill(0)
+  store.behCountExp = null
   store.events = []
   store.activity = []
   store.frameJpeg = ''
   behaviorByTrack.clear()
+  behaviorByTrackExp.clear()
 }
 
 /** 从真实逐帧数据推导「轨迹出现 / 行为变化」，只保留当前会话最近 40 条。 */
@@ -53,6 +60,7 @@ function recordActivity (frame) {
   if (Number(frame.frame_id) === 1) {
     store.activity = []
     behaviorByTrack.clear()
+    behaviorByTrackExp.clear()
   }
   const t = Number(frame.history?.at(-1)?.t || 0)
   for (const p of frame.people || []) {
@@ -66,10 +74,27 @@ function recordActivity (frame) {
         track_id: track,
         from: previous === undefined ? null : previous,
         to: next,
-        t
+        t,
+        model: 'main'
       })
     }
     behaviorByTrack.set(track, next)
+    // 实验路动态：仅在开关开启且该目标有实验标签时记录
+    if (store.experiment12Enabled && p.behavior_exp != null) {
+      const nextExp = Number(p.behavior_exp)
+      const prevExp = behaviorByTrackExp.get(track)
+      if (prevExp === undefined || prevExp !== nextExp) {
+        store.activity.unshift({
+          id: ++activitySeq,
+          track_id: track,
+          from: prevExp === undefined ? null : prevExp,
+          to: nextExp,
+          t,
+          model: 'exp'
+        })
+      }
+      behaviorByTrackExp.set(track, nextExp)
+    }
   }
   if (store.activity.length > 40) store.activity = store.activity.slice(0, 40)
 }
@@ -99,6 +124,11 @@ export function connectWebSocket () {
       store.people = (d.people || []).map(p => ({ ...p, name: '匿名', present: p.present !== false }))
       store.history = d.history || []
       store.behCount = d.behCount || new Array(15).fill(0)
+      store.behCountExp = Array.isArray(d.behCountExp) ? d.behCountExp : null
+      if (d.experiment12_enabled !== undefined) {
+        store.experiment12Enabled = Boolean(d.experiment12_enabled)
+      }
+      store.behaviorExpReady = d.behavior_exp_ready === true
       store.events = d.events || []
       if (d.frame_jpeg) store.frameJpeg = d.frame_jpeg
       store.frameWidth = Number(d.frame_width || store.frameWidth)
@@ -131,6 +161,12 @@ export async function syncHealth () {
     store.lastError = data.error || ''
     store.backend = data.backend || store.backend
     store.behaviorReady = data.behavior_ready !== false
+    if (data.experiment12_enabled !== undefined) {
+      store.experiment12Enabled = Boolean(data.experiment12_enabled)
+    }
+    if (data.behavior_exp_ready !== undefined) {
+      store.behaviorExpReady = Boolean(data.behavior_exp_ready)
+    }
   } catch (e) {
     store.backendOnline = false
     store.running = false

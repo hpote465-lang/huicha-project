@@ -5,6 +5,25 @@ export const BEHAVIORS = [
 ]
 export const TRAINED_BEHAVIOR_IDS = [1, 7, 8]
 
+/** 12 类实验模型覆盖的真实类别 ID（与权重内 class_ids 一致） */
+export const EXPERIMENT_BEHAVIOR_IDS = [0, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14]
+
+/** 实验模型专用配色：与 3 类主色刻意区分，界面须标注「实验」 */
+export const EXP_BEHAVIOR_COLORS = {
+  0: '#6B8F71',  // 正常坐姿
+  2: '#9A6FB0',  // 伸懒腰
+  3: '#C2703D',  // 举右手低
+  4: '#D89A6A',  // 举左手低
+  5: '#A8442E',  // 举右手高
+  6: '#C86A5A',  // 举左手高
+  9: '#4E7CA1',  // 右转身
+  10: '#7BA3C4', // 左转身
+  11: '#5E8C61', // 右转头
+  12: '#8FB08A', // 左转头
+  13: '#7A6C9E', // 上课睡觉
+  14: '#B04A3A'  // 严重低头
+}
+
 /** 专注度四档：绿 → 橄榄 → 赭 → 朱砂，与 tailwind 的 lv0–lv3 一致 */
 export const LEVELS = [
   { name: '优', color: '#2A7A5C' },

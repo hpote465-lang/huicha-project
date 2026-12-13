@@ -13,3 +13,8 @@ features:
   body_keypoints: 28          # 去掉 21 个面部点后保留的点数
   dim: 56                     # 28 点 × 2 坐标
   normalize: bbox             # bbox 归一化到 [-1,1]
+
+# 12 类实验模型开关（设置页可切换，持久化到本文件）。
+# true = 3 类主模型 + 12 类实验模型双路并行输出；false = 仅 3 类主模型。
+# 实验模型为代理标签训练，test macro-F1 ≈ 0.51，未达部署精度，展示必须带限定。
+experiment12_enabled: true

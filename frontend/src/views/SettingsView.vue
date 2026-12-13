@@ -110,6 +110,39 @@
       </section>
     </div>
 
+    <!-- 行为模型开关 -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">行为模型</h2>
+        <span class="panel-hint">对应 configs/behavior.yaml · 切换即时生效并持久化</span>
+      </div>
+      <div class="panel-body space-y-4">
+        <div class="flex items-center justify-between gap-4">
+          <div>
+            <div class="text-[14px] font-semibold text-ink">12 类实验模型（并行输出）</div>
+            <p class="text-[12px] text-ink-2 mt-1 leading-relaxed">
+              开启：3 类主模型照常输出，12 类实验模型同时预测并独立展示（标注「实验」）；
+              关闭：实验模型停止推理，界面回到仅 3 类。主模型输出不受此开关影响。
+            </p>
+          </div>
+          <el-switch v-model="expEnabled" :disabled="expBusy || !backendOnline"
+                     :loading="expBusy" @change="toggleExperiment" />
+        </div>
+        <div v-if="expEnabled && !expReady" class="text-[12px] text-cinnabar-600">
+          实验权重未就绪（weights/behavior_experiment12.npz 缺失），开关虽开启但不会有实验输出。
+        </div>
+        <div class="rounded-panel border border-ochre-200 bg-ochre-50 p-4">
+          <div class="text-[13px] font-semibold text-ochre-700">精度限定（必读）</div>
+          <p class="text-[12px] text-ochre-700 mt-1 leading-relaxed">
+            实验模型由跨场景近似标签与姿态规则派生的<strong>代理标签</strong>训练，
+            混合划分 test macro-F1 ≈ {{ expMacroF1 }}，伸懒腰、举右手低等类别精度很低，
+            <strong>未达部署精度</strong>，结果不能外推为真实课堂水平，仅供实验对比。
+            界面中所有实验结果均带「实验」标注，请勿用于实际管理判断。
+          </p>
+        </div>
+      </div>
+    </section>
+
     <!-- 隶属度矩阵 -->
     <section class="panel">
       <div class="panel-head">
@@ -180,7 +213,8 @@ import { ElMessage } from 'element-plus'
 import { QuestionFilled, Warning } from '@element-plus/icons-vue'
 import PageHeader from '../components/PageHeader.vue'
 import { config } from '../data/config'
-import { getConfig, setConfig } from '../api/api'
+import { getConfig, setConfig, getBehaviorModel, setBehaviorModel } from '../api/api'
+import { store } from '../data/store'
 
 /* 直接绑定全局 config —— 改这里的阈值，画面高亮与事件判定立刻同步生效 */
 const cfg = config
@@ -224,13 +258,53 @@ const matrix = reactive([
 
 const calibrationStatus = computed(() => cfg.calibrationStatus || 'PENDING')
 
+/* 12 类实验模型开关：默认开；真源在后端 behavior.yaml */
+const expEnabled = ref(true)
+const expBusy = ref(false)
+const expReady = ref(false)
+const expMacroF1 = ref('0.51')
+
+async function loadExperimentFlag () {
+  try {
+    const { data } = await getBehaviorModel()
+    expEnabled.value = Boolean(data.enabled)
+    expReady.value = Boolean(data.ready)
+    if (data.test_macro_f1 != null) expMacroF1.value = String(data.test_macro_f1)
+    store.experiment12Enabled = expEnabled.value
+    store.behaviorExpReady = expReady.value
+  } catch (e) {
+    console.error('[settings] 读取行为模型开关失败：' + e.message)
+  }
+}
+
+async function toggleExperiment (val) {
+  if (expBusy.value) return
+  expBusy.value = true
+  try {
+    const { data } = await setBehaviorModel(val)
+    expEnabled.value = Boolean(data.enabled)
+    expReady.value = Boolean(data.ready)
+    store.experiment12Enabled = expEnabled.value
+    store.behaviorExpReady = expReady.value
+    if (!expEnabled.value) store.behCountExp = null
+    ElMessage.success(expEnabled.value
+      ? '已开启：3 类主模型 + 12 类实验模型并行输出'
+      : '已关闭：仅 3 类主模型输出')
+  } catch (e) {
+    expEnabled.value = !val   // 回滚，保持与后端一致
+    ElMessage.error('切换失败：' + e.message)
+  } finally {
+    expBusy.value = false
+  }
+}
+
 const sysinfo = computed(() => [
   { label: '前端', value: 'Vue 3.4 + Tailwind 3.4 + Element Plus 2.5' },
   { label: '后端', value: 'FastAPI + Uvicorn（无数据库，阈值落 configs/calib.yaml）' },
   { label: '推理引擎', value: 'ONNX Runtime（CPU 已验证）' },
   { label: '感知模型', value: 'YOLOX-tiny + RTMW-DW-L-M' },
   { label: '关键点', value: '项目自定义 136 点（非标准 Halpe 排列）' },
-  { label: '行为类别', value: '默认 3 类已训练；另有 12 类实验模型（代理标签，未达部署精度，默认不启用）' },
+  { label: '行为类别', value: '3 类主模型常开；12 类实验模型默认并行输出（代理标签，未达部署精度，可在上方开关关闭）' },
   { label: '注意力判定', value: '几何输出，阈值 PENDING' },
   { label: '身份处理', value: '匿名模式，跳过人脸识别与活体' },
   { label: '采集分辨率', value: '1920 × 1080 @30fps，10 帧抽 1' },
@@ -262,7 +336,10 @@ async function loadFromBackend () {
   }
 }
 
-onMounted(loadFromBackend)
+onMounted(async () => {
+  await loadFromBackend()
+  await loadExperimentFlag()
+})
 
 /** 保存：只提交后端认识的阈值字段 */
 async function save () {
