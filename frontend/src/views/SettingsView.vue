@@ -230,7 +230,7 @@ const sysinfo = computed(() => [
   { label: '推理引擎', value: 'ONNX Runtime（CPU 已验证）' },
   { label: '感知模型', value: 'YOLOX-tiny + RTMW-DW-L-M' },
   { label: '关键点', value: '项目自定义 136 点（非标准 Halpe 排列）' },
-  { label: '行为类别', value: '3 类已训练 / 12 类未训练' },
+  { label: '行为类别', value: '默认 3 类已训练；另有 12 类实验模型（代理标签，未达部署精度，默认不启用）' },
   { label: '注意力判定', value: '几何输出，阈值 PENDING' },
   { label: '身份处理', value: '匿名模式，跳过人脸识别与活体' },
   { label: '采集分辨率', value: '1920 × 1080 @30fps，10 帧抽 1' },

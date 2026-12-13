@@ -72,6 +72,10 @@ class BehaviorClassifier:
         self.mean: Optional[np.ndarray] = None
         self.scale: Optional[np.ndarray] = None
         self.classes = list(BEHAVIORS)
+        #: 列索引 → 真实类别 ID 的映射。默认恒等（0..14），与历史行为一致；
+        #: 只有权重文件带 class_ids（如 12 类实验模型，列 0..11 对应
+        #: ID 0/2/3/.../14）时才非恒等，保证 beh_count/平滑器/前端槽位语义不变。
+        self.class_ids = list(range(NUM_BEHAVIORS))
         self._load()
 
     def _load(self) -> None:
@@ -96,6 +100,15 @@ class BehaviorClassifier:
                       if 'scaler_scale' in z else np.ones(FEATURE_DIM, np.float32))
         if 'classes' in z:
             self.classes = [str(c) for c in z['classes']]
+        if 'class_ids' in z:
+            ids = [int(v) for v in z['class_ids']]
+            n_cols = int(self.W.shape[1])
+            if (len(ids) == n_cols
+                    and all(0 <= v < NUM_BEHAVIORS for v in ids)
+                    and len(set(ids)) == n_cols):
+                self.class_ids = ids
+                # 标签名以全表为准，避免权重内名称与槽位语义漂移
+                self.classes = [BEHAVIORS[v] for v in ids]
         self.ready = True
 
     # ------------------------------------------------------------ 对外
@@ -122,7 +135,9 @@ class BehaviorClassifier:
         p = p / max(float(p.sum()), 1e-8)
         idx = int(np.argmax(p))
         label = self.classes[idx] if idx < len(self.classes) else BEHAVIORS[idx]
-        return BehaviorResult(label_id=idx, label=label, prob=float(p[idx]))
+        # 列索引 → 真实类别 ID（默认恒等；实验模型按 class_ids 映射）
+        label_id = self.class_ids[idx] if idx < len(self.class_ids) else idx
+        return BehaviorResult(label_id=label_id, label=label, prob=float(p[idx]))
 
     def predict_proba(self, kp136: np.ndarray) -> np.ndarray:
         """完整概率分布（评测与可视化用）"""

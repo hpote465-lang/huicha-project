@@ -1,0 +1,31 @@
+# ============================================================
+# 12 类实验行为模型配置（可选，默认不启用）
+# ============================================================
+# ★ 本配置不影响默认链路：behavior.yaml 仍指向 3 类线上权重。
+#   只有显式把 behavior.yaml 的 weights 改为下面的路径（或代码里
+#   BehaviorClassifier('weights/behavior_experiment12.npz')）才会加载。
+#
+# ★ 精度限定（必须如实声明）：
+#   - 训练数据含跨场景近似标签（听课→正常坐姿、Kinetics→伸懒腰、
+#     HMDB→转身）与姿态规则派生标签（左右手高低/左右转头/转身方向），
+#     不是 12 类人工真值；
+#   - 混合代理划分 test macro-F1 = 0.5096（n=1133，2026-12-13），
+#     弱类：伸懒腰 P=0.114、举右手低 P=0.157、左转头 R=0.370；
+#   - 准确率不能外推为真实课堂水平，未达部署精度，仅供实验对比。
+#   训练报告：experiment12/behavior_experiment12_train.json（实验区）。
+
+weights: weights/behavior_experiment12.npz
+
+# 真实类别 ID（与 common/types.py 的 BEHAVIORS 全表索引一致）
+class_ids: [0, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14]
+
+experimental: true
+proxy_labels: true
+trained_at: '2026-12-13'
+test_macro_f1: 0.5096
+
+# 特征构造与 3 类模型完全一致（56 维，bbox 归一化）
+features:
+  body_keypoints: 28
+  dim: 56
+  normalize: bbox
