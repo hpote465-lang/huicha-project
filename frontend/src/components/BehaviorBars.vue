@@ -24,51 +24,39 @@
 
 <script setup>
 import { computed } from 'vue'
-import { store } from '../data/store'
-import {
-  BEHAVIORS, BEHAVIOR_COLORS, BEHAVIOR_FALLBACK,
-  EXPERIMENT_BEHAVIOR_IDS, EXP_BEHAVIOR_COLORS
-} from '../data/constants'
+import { store, mergedBehCount } from '../data/store'
+import { BEHAVIORS, BEHAVIOR_COLORS, BEHAVIOR_FALLBACK, EXP_BEHAVIOR_COLORS } from '../data/constants'
 
 /**
  * mode = 'instant'     —— 当前帧的行为构成（看板用，随帧变化）
- * mode = 'cumulative'  —— 累计时长占比（统计页用，随时间累积）
- * source = 'main'      —— 3 类主模型（默认，语义不变）
- * source = 'exp'       —— 12 类实验模型（代理标签，须标注实验）
- * 两者语义不同，不构成重复
+ * mode = 'cumulative'  —— 累计占比（统计页用，随时间累积）
+ * 两模型输出类别互不重叠，展示层合并为一张表（1/7/8 主模型，其余 12 类实验模型），
+ * 界面不区分来源；实验模型身份与精度限定仅在设置页开关处披露。
  */
 const props = defineProps({
-  mode: { type: String, default: 'cumulative' },
-  source: { type: String, default: 'main' }
+  mode: { type: String, default: 'cumulative' }
 })
 
-const isExp = computed(() => props.source === 'exp')
-const title = computed(() => {
-  if (isExp.value) return props.mode === 'instant' ? '实验模型行为构成' : '实验模型行为分布'
-  return props.mode === 'instant' ? '当前行为构成' : '课堂行为分布'
-})
-const hint = computed(() => {
-  if (isExp.value) return '12 类实验 · 代理标签 · 未达部署精度'
-  return props.mode === 'instant'
-    ? '本帧快照 · 实时刷新'
-    : '3 类已训练 · 当前会话累计'
-})
+const title = computed(() => props.mode === 'instant' ? '当前行为构成' : '课堂行为分布')
+const hint = computed(() => props.mode === 'instant'
+  ? '本帧快照 · 实时刷新'
+  : '当前会话累计')
+const colorOf = i => BEHAVIOR_COLORS[i] || EXP_BEHAVIOR_COLORS[i] || BEHAVIOR_FALLBACK
 
 const rows = computed(() => {
   const instant = props.mode === 'instant'
-  const exp = isExp.value
   const c = instant
     ? (() => {
         const arr = new Array(15).fill(0)
         store.people.filter(p => p.present).forEach(p => {
-          const id = exp ? p.behavior_exp : p.behavior
-          if (id != null && id >= 0 && id < 15) arr[id]++
+          if (p.behavior != null && p.behavior >= 0 && p.behavior < 15) arr[p.behavior]++
+          if (store.experiment12Enabled && p.behavior_exp != null
+              && p.behavior_exp >= 0 && p.behavior_exp < 15) arr[p.behavior_exp]++
         })
         return arr
       })()
-    : ((exp ? store.behCountExp : store.behCount) || [])
+    : mergedBehCount()
   const total = c.reduce((a, b) => a + b, 0) || 1
-  const palette = exp ? EXP_BEHAVIOR_COLORS : BEHAVIOR_COLORS
   return c
     .map((v, i) => ({
       id: i,
@@ -76,10 +64,10 @@ const rows = computed(() => {
       v,
       width: v / total * 100,
       text: instant ? v + ' 人' : (v / total * 100).toFixed(1) + '%',
-      color: palette[i] || BEHAVIOR_FALLBACK
+      color: colorOf(i)
     }))
-    .filter(b => b.v > 0 && (!exp || EXPERIMENT_BEHAVIOR_IDS.includes(b.id)))
+    .filter(b => b.v > 0)
     .sort((a, b) => b.v - a.v)
-    .slice(0, instant ? 5 : (exp ? 12 : 8))
+    .slice(0, instant ? 5 : 15)
 })
 </script>

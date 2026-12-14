@@ -8,7 +8,7 @@ export const TRAINED_BEHAVIOR_IDS = [1, 7, 8]
 /** 12 类实验模型覆盖的真实类别 ID（与权重内 class_ids 一致） */
 export const EXPERIMENT_BEHAVIOR_IDS = [0, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14]
 
-/** 实验模型专用配色：与 3 类主色刻意区分，界面须标注「实验」 */
+/** 12 类细分类配色：与 3 类主色统一使用，界面合并展示、不标注来源 */
 export const EXP_BEHAVIOR_COLORS = {
   0: '#6B8F71',  // 正常坐姿
   2: '#9A6FB0',  // 伸懒腰

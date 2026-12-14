@@ -18,13 +18,9 @@
           <template v-if="p.bbox && p.bbox.length === 4">
             <rect :x="p.bbox[0]" :y="p.bbox[1]" :width="p.bbox[2]-p.bbox[0]" :height="p.bbox[3]-p.bbox[1]"
                   fill="none" :stroke="color(p)" stroke-width="3" rx="4" />
-            <rect :x="p.bbox[0]" :y="Math.max(0,p.bbox[1]-(hasExp(p)?66:40))" width="330" :height="hasExp(p)?66:40" fill="rgba(14,21,18,.88)" rx="3" />
-            <text :x="p.bbox[0]+10" :y="Math.max(26,p.bbox[1]-(hasExp(p)?39:13))" fill="#F2F4EE" font-size="22" font-weight="600">
+            <rect :x="p.bbox[0]" :y="Math.max(0,p.bbox[1]-40)" width="330" height="40" fill="rgba(14,21,18,.88)" rx="3" />
+            <text :x="p.bbox[0]+10" :y="Math.max(26,p.bbox[1]-13)" fill="#F2F4EE" font-size="22" font-weight="600">
               {{ p.track_id }} · {{ behaviorName(p.behavior) }}
-            </text>
-            <text v-if="hasExp(p)" :x="p.bbox[0]+10" :y="Math.max(48,p.bbox[1]-12)"
-                  :fill="expColor(p)" font-size="18" font-weight="600">
-              实验 · {{ behaviorName(p.behavior_exp) }}
             </text>
           </template>
           <template v-if="showPose">
@@ -58,21 +54,15 @@
       <span v-for="b in supported" :key="b.id" class="inline-flex items-center gap-1.5">
         <i class="w-2 h-2 rounded-[2px]" :style="{ background: b.color }"></i>{{ b.name }} {{ count(b.id) }}
       </span>
-      <template v-if="store.experiment12Enabled">
-        <span class="text-ink-3">｜实验（代理标签）</span>
-        <span v-for="b in expPresent" :key="'e'+b.id" class="inline-flex items-center gap-1.5">
-          <i class="w-2 h-2 rounded-[2px]" :style="{ background: b.color }"></i>{{ b.name }} {{ b.n }}
-        </span>
-      </template>
       <span class="ml-auto note-red">专注度阈值未标定，仅供观察几何指标</span>
     </div>
   </section>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import { store, startRealVideo } from '../data/store'
-import { BEHAVIORS, BEHAVIOR_COLORS, BEHAVIOR_FALLBACK, EXP_BEHAVIOR_COLORS } from '../data/constants'
+import { BEHAVIORS, BEHAVIOR_COLORS, BEHAVIOR_FALLBACK } from '../data/constants'
 
 defineProps({ showPose: { type: Boolean, default: true } })
 const bones = [[0,5],[0,6],[5,6],[5,7],[7,9],[6,8],[8,10],[5,11],[6,12],[11,12],[11,13],[13,15],[12,14],[14,16]]
@@ -87,19 +77,6 @@ const valid = (p, j) => p.kp136 && p.kp136[j] && Number(p.kp136[j][2]) >= 0.3
 const behaviorName = id => BEHAVIORS[id] || '未知'
 const color = p => BEHAVIOR_COLORS[p.behavior] || BEHAVIOR_FALLBACK
 const count = id => store.people.filter(p => p.behavior === id).length
-const hasExp = p => store.experiment12Enabled && p.behavior_exp != null
-const expColor = p => EXP_BEHAVIOR_COLORS[p.behavior_exp] || BEHAVIOR_FALLBACK
-/** 当前帧出现的实验类别（按人数降序，最多 5 个） */
-const expPresent = computed(() => {
-  const m = new Map()
-  store.people.forEach(p => {
-    if (p.behavior_exp != null) m.set(p.behavior_exp, (m.get(p.behavior_exp) || 0) + 1)
-  })
-  return [...m.entries()]
-    .map(([id, n]) => ({ id, n, name: BEHAVIORS[id], color: EXP_BEHAVIOR_COLORS[id] || BEHAVIOR_FALLBACK }))
-    .sort((a, b) => b.n - a.n)
-    .slice(0, 5)
-})
 async function start () {
   busy.value = true
   try { await startRealVideo() } catch (e) { store.lastError = e.message } finally { busy.value = false }

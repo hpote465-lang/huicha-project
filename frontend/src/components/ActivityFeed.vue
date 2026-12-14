@@ -22,17 +22,15 @@
             </td>
             <td class="py-3">
               <div class="flex items-center gap-2 flex-wrap">
-                <span v-if="row.model === 'exp'"
-                      class="text-[10px] px-1.5 py-0.5 rounded-ctl border border-ochre-200 text-ochre-700 bg-ochre-50">实验</span>
                 <template v-if="row.from === null">
-                  <i class="w-2 h-2 rounded-full" :style="{ background: color(row.to, row.model) }"></i>
+                  <i class="w-2 h-2 rounded-full" :style="{ background: color(row.to) }"></i>
                   <span class="text-ink-2">进入画面，当前为</span>
-                  <span class="tag" :style="{ color: color(row.to, row.model) }">{{ name(row.to) }}</span>
+                  <span class="tag" :style="{ color: color(row.to) }">{{ name(row.to) }}</span>
                 </template>
                 <template v-else>
                   <span class="text-ink-2">{{ name(row.from) }}</span>
                   <span class="text-ink-3">→</span>
-                  <span class="tag" :style="{ color: color(row.to, row.model) }">{{ name(row.to) }}</span>
+                  <span class="tag" :style="{ color: color(row.to) }">{{ name(row.to) }}</span>
                 </template>
               </div>
             </td>
@@ -62,8 +60,7 @@ import { BEHAVIORS, BEHAVIOR_COLORS, BEHAVIOR_FALLBACK, EXP_BEHAVIOR_COLORS } fr
 
 const rows = computed(() => store.activity || [])
 const name = id => BEHAVIORS[id] || '未知'
-const color = (id, model) =>
-  (model === 'exp' ? EXP_BEHAVIOR_COLORS[id] : BEHAVIOR_COLORS[id]) || BEHAVIOR_FALLBACK
+const color = id => BEHAVIOR_COLORS[id] || EXP_BEHAVIOR_COLORS[id] || BEHAVIOR_FALLBACK
 const time = value => {
   const total = Math.max(0, Number(value || 0))
   const min = Math.floor(total / 60)

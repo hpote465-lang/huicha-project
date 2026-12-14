@@ -39,7 +39,6 @@ let ws = null
 let healthTimer = null
 let activitySeq = 0
 const behaviorByTrack = new Map()
-const behaviorByTrackExp = new Map()
 
 /** 清空当前会话的展示状态，防止重播视频时沿用上一段的帧号与动态。 */
 export function resetRealtime () {
@@ -52,7 +51,23 @@ export function resetRealtime () {
   store.activity = []
   store.frameJpeg = ''
   behaviorByTrack.clear()
-  behaviorByTrackExp.clear()
+}
+
+/**
+ * 合并计数（展示用）：两模型输出类别互不重叠——
+ * 1/7/8 取主模型计数，其余 12 类取实验模型计数；实验关闭时其余类为 0。
+ * 占比按合并总量计算，合计 100%。后端两路独立字段不受影响。
+ */
+export function mergedBehCount () {
+  const main = store.behCount || []
+  const exp = store.behCountExp
+  const out = new Array(15).fill(0)
+  for (let i = 0; i < 15; i++) {
+    out[i] = (i === 1 || i === 7 || i === 8)
+      ? (main[i] || 0)
+      : (Array.isArray(exp) ? (exp[i] || 0) : 0)
+  }
+  return out
 }
 
 /** 从真实逐帧数据推导「轨迹出现 / 行为变化」，只保留当前会话最近 40 条。 */
@@ -60,7 +75,6 @@ function recordActivity (frame) {
   if (Number(frame.frame_id) === 1) {
     store.activity = []
     behaviorByTrack.clear()
-    behaviorByTrackExp.clear()
   }
   const t = Number(frame.history?.at(-1)?.t || 0)
   for (const p of frame.people || []) {
@@ -74,27 +88,10 @@ function recordActivity (frame) {
         track_id: track,
         from: previous === undefined ? null : previous,
         to: next,
-        t,
-        model: 'main'
+        t
       })
     }
     behaviorByTrack.set(track, next)
-    // 实验路动态：仅在开关开启且该目标有实验标签时记录
-    if (store.experiment12Enabled && p.behavior_exp != null) {
-      const nextExp = Number(p.behavior_exp)
-      const prevExp = behaviorByTrackExp.get(track)
-      if (prevExp === undefined || prevExp !== nextExp) {
-        store.activity.unshift({
-          id: ++activitySeq,
-          track_id: track,
-          from: prevExp === undefined ? null : prevExp,
-          to: nextExp,
-          t,
-          model: 'exp'
-        })
-      }
-      behaviorByTrackExp.set(track, nextExp)
-    }
   }
   if (store.activity.length > 40) store.activity = store.activity.slice(0, 40)
 }
