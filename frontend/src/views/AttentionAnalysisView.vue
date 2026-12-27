@@ -83,7 +83,7 @@
           <div v-for="(e, i) in filtered" :key="i" class="tbl-row"
                style="grid-template-columns:90px 1.2fr 150px 120px 1fr">
             <span class="num text-[12px] text-ink-2">{{ e.t }}</span>
-            <span class="num font-medium text-ink">{{ e.id }}</span>
+            <span class="num font-medium text-ink">{{ e.track_id }}</span>
             <span><span class="tag" :class="e.source === 'gaze' ? 'tag-warn' : 'tag-alert'">{{ e.label }}</span></span>
             <span class="num text-[12px] text-ink">{{ e.value }}</span>
             <span class="text-[12px] text-ink-2">{{ explain(e) }}</span>
@@ -192,7 +192,7 @@ const pieOption = computed(() => {
 
 const topPersons = computed(() => {
   const m = {}
-  ;(store.events || []).forEach(e => { m[e.id] = (m[e.id] || 0) + 1 })
+  ;(store.events || []).forEach(e => { m[e.track_id] = (m[e.track_id] || 0) + 1 })
   const arr = Object.entries(m).map(([name, count]) => ({ name, count }))
   const max = Math.max(1, ...arr.map(a => a.count))
   return arr.sort((a, b) => b.count - a.count).slice(0, 8)
@@ -201,7 +201,7 @@ const topPersons = computed(() => {
 
 function exportCsv () {
   const head = '时刻,临时轨迹,事件类型,证据值\n'
-  const rows = filtered.value.map(e => [e.t, e.id, e.label, e.value].join(',')).join('\n')
+  const rows = filtered.value.map(e => [e.t, e.track_id, e.label, e.value].join(',')).join('\n')
   const blob = new Blob(['﻿' + head + rows], { type: 'text/csv;charset=utf-8' })
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)
